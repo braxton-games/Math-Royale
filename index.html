@@ -194,6 +194,21 @@
       cursor: pointer;
     }
 
+    /* Prevent double-tap zoom / selection delay on rapid mobile taps */
+    .numpad-btn,
+    .ab-pill-trigger {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Keep readonly mobile answer display crisp instead of dimmed */
+    #answerInput[readonly] {
+      cursor: default;
+      opacity: 1;
+      caret-color: transparent;
+    }
+
     .screen { display: none; }
     .screen.active { display: block; }
   </style>
@@ -515,19 +530,19 @@
         <div id="playEffectsStrip" class="hidden mb-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-mono-num"></div>
 
         <!-- Question Arena Panel -->
-        <div class="panel rounded-2xl p-5 sm:p-8 text-center relative overflow-hidden">
+        <div class="panel rounded-2xl p-4 sm:p-8 text-center relative overflow-hidden">
           <!-- 60s Timer Bar -->
           <div class="flex items-center justify-between text-xs font-mono-num mb-1.5">
             <span class="text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</span>
             <span id="playTimerText" class="text-cyan-300 font-bold text-sm">60.0s</span>
           </div>
-          <div class="w-full h-2 rounded-full bg-slate-900 border border-slate-700/50 overflow-hidden mb-6">
+          <div class="w-full h-2 rounded-full bg-slate-900 border border-slate-700/50 overflow-hidden mb-3 sm:mb-6">
             <div id="playTimerBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 transition-[width] duration-75" style="width:100%"></div>
           </div>
 
           <!-- Big Math Problem -->
-          <div class="py-4 sm:py-6">
-            <div class="text-xs uppercase tracking-[0.25em] text-slate-400 font-semibold mb-2">Solve</div>
+          <div class="py-2 sm:py-6">
+            <div class="text-xs uppercase tracking-[0.25em] text-slate-400 font-semibold mb-1.5 sm:mb-2">Solve</div>
             <div id="playQuestionText" class="font-mono-num font-extrabold text-4xl sm:text-6xl text-white tracking-tight select-none">
               76 × 59 = ?
             </div>
@@ -537,37 +552,37 @@
           <div id="playMulliganBanner" class="hidden max-w-sm mx-auto mb-3 px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/60 text-xs sm:text-sm font-bold text-rose-200 animate-pop"></div>
 
           <!-- Input Box -->
-          <div id="playInputWrap" class="max-w-sm mx-auto mt-3">
+          <div id="playInputWrap" class="max-w-sm mx-auto mt-2 sm:mt-3">
             <input id="answerInput" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false"
               placeholder="Type answer..."
-              class="w-full text-center font-mono-num font-bold text-2xl sm:text-3xl px-4 py-3.5 rounded-xl bg-[#070b14] border-2 border-cyan-400/60 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/20 outline-none text-white placeholder:text-slate-600 transition" />
-            <div class="mt-3 flex items-center justify-center gap-2">
-              <button id="submitAnswerBtn" class="btn-primary flex-1 py-3 rounded-xl font-display font-bold text-sm tracking-wider text-white cursor-pointer">
+              class="w-full text-center font-mono-num font-bold text-2xl sm:text-3xl px-4 py-3 sm:py-3.5 rounded-xl bg-[#070b14] border-2 border-cyan-400/60 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/20 outline-none text-white placeholder:text-slate-600 transition" />
+            <div class="mt-2.5 sm:mt-3 flex items-center justify-center gap-2">
+              <button id="submitAnswerBtn" type="button" class="btn-primary flex-1 py-3 rounded-xl font-display font-bold text-sm tracking-wider text-white cursor-pointer">
                 SUBMIT (ENTER)
               </button>
-              <button id="toggleNumpadBtn" class="btn-secondary px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 cursor-pointer" title="Toggle On-Screen Numpad">
+              <button id="toggleNumpadBtn" type="button" class="btn-secondary px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 cursor-pointer" title="Toggle On-Screen Numpad">
                 123
               </button>
             </div>
           </div>
 
-          <!-- Optional On-Screen Numpad -->
-          <div id="numpadContainer" class="hidden max-w-xs mx-auto mt-4 pt-4 border-t border-slate-700/50">
+          <!-- On-Screen Numpad (Auto-opened on mobile with native keyboard suppressed) -->
+          <div id="numpadContainer" class="hidden max-w-xs mx-auto mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-slate-700/50">
             <div class="grid grid-cols-3 gap-2 font-mono-num font-bold text-lg">
-              <button data-key="7" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">7</button>
-              <button data-key="8" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">8</button>
-              <button data-key="9" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">9</button>
-              <button data-key="4" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">4</button>
-              <button data-key="5" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">5</button>
-              <button data-key="6" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">6</button>
-              <button data-key="1" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">1</button>
-              <button data-key="2" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">2</button>
-              <button data-key="3" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">3</button>
-              <button data-key="-" class="numpad-btn btn-secondary py-3 rounded-xl text-amber-300 cursor-pointer">−</button>
-              <button data-key="0" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">0</button>
-              <button data-key="BACK" class="numpad-btn btn-secondary py-3 rounded-xl text-rose-300 cursor-pointer">⌫</button>
+              <button type="button" data-key="7" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">7</button>
+              <button type="button" data-key="8" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">8</button>
+              <button type="button" data-key="9" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">9</button>
+              <button type="button" data-key="4" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">4</button>
+              <button type="button" data-key="5" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">5</button>
+              <button type="button" data-key="6" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">6</button>
+              <button type="button" data-key="1" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">1</button>
+              <button type="button" data-key="2" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">2</button>
+              <button type="button" data-key="3" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">3</button>
+              <button type="button" data-key="-" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-amber-300 cursor-pointer">−</button>
+              <button type="button" data-key="0" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-white cursor-pointer">0</button>
+              <button type="button" data-key="BACK" class="numpad-btn btn-secondary py-2.5 sm:py-3 rounded-xl text-rose-300 cursor-pointer">⌫</button>
             </div>
-            <button data-key="ENTER" class="numpad-btn btn-primary w-full mt-2 py-2.5 rounded-xl font-display font-bold text-sm text-white cursor-pointer">ENTER</button>
+            <button type="button" data-key="ENTER" class="numpad-btn btn-primary w-full mt-2 py-2.5 rounded-xl font-display font-bold text-sm text-white cursor-pointer">ENTER</button>
           </div>
         </div>
       </div>
@@ -1019,6 +1034,18 @@
         <button id="closeXpRoadBtn2" class="btn-primary px-5 py-2 rounded-lg text-xs font-display font-bold text-white cursor-pointer">Done</button>
       </div>
     </div>
+  </div>
+
+  <!-- ==================== BOT ABILITIES POPOVER (HOVER / TAP) ==================== -->
+  <div id="abilityPopover" class="hidden fixed z-[60] w-72 max-w-[calc(100vw-24px)] rounded-xl bg-[#070b14]/98 border border-violet-400/55 shadow-[0_18px_42px_rgba(0,0,0,0.72),0_0_18px_rgba(139,92,246,0.22)] backdrop-blur-md p-3 animate-pop" role="dialog" aria-label="Player Abilities">
+    <div class="flex items-start justify-between gap-2 pb-2 mb-2 border-b border-slate-700/60">
+      <div class="min-w-0">
+        <div id="abPopName" class="font-display font-bold text-xs text-white truncate">BotName</div>
+        <div id="abPopMeta" class="mt-0.5 flex items-center gap-1.5 flex-wrap text-[10px]"></div>
+      </div>
+      <button id="abPopCloseBtn" type="button" class="text-slate-400 hover:text-white text-base leading-none px-1 cursor-pointer" aria-label="Close abilities popover">&times;</button>
+    </div>
+    <div id="abPopList" class="space-y-2 max-h-60 overflow-y-auto lb-scroll pr-0.5"></div>
   </div>
 
   <script>
@@ -1908,8 +1935,50 @@
       champion: null,
       xpRoadTab: 'road',
       roadFilter: 'all',
-      lastMatchXp: null
+      lastMatchXp: null,
+      useIngameKeyboard: false,
+      manualDeviceKeyboard: false
     };
+
+    // Detect touch-first / mobile devices so we can default to the in-game keypad
+    function isTouchMobileDevice() {
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      return Boolean(coarse || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024));
+    }
+
+    // Sync in-game keypad visibility and suppress the native OS keyboard on mobile when active
+    function setNumpadOpen(open, isUserToggle = false) {
+      const numpad = $('numpadContainer');
+      const inp = $('answerInput');
+      const toggleBtn = $('toggleNumpadBtn');
+      const submitBtn = $('submitAnswerBtn');
+      const mobile = isTouchMobileDevice();
+
+      numpad.classList.toggle('hidden', !open);
+
+      if (open && mobile) {
+        state.useIngameKeyboard = true;
+        if (isUserToggle) state.manualDeviceKeyboard = false;
+        inp.readOnly = true;
+        inp.setAttribute('readonly', 'readonly');
+        inp.setAttribute('inputmode', 'none');
+        inp.placeholder = 'Use keypad below...';
+        if (document.activeElement === inp) inp.blur();
+        submitBtn.classList.add('hidden');
+        toggleBtn.textContent = 'Use Device KB';
+        toggleBtn.className = 'btn-secondary flex-1 py-2.5 rounded-xl text-xs font-semibold text-cyan-200 border-cyan-400/50 cursor-pointer';
+      } else {
+        state.useIngameKeyboard = false;
+        if (isUserToggle && mobile) state.manualDeviceKeyboard = true;
+        inp.readOnly = false;
+        inp.removeAttribute('readonly');
+        inp.setAttribute('inputmode', 'numeric');
+        inp.placeholder = 'Type answer...';
+        submitBtn.classList.remove('hidden');
+        toggleBtn.textContent = open ? 'Hide Keypad' : '123';
+        toggleBtn.className = `btn-secondary px-3.5 py-3 rounded-xl text-xs font-semibold cursor-pointer ${open ? 'text-cyan-200 border-cyan-400/50' : 'text-slate-300'}`;
+      }
+    }
 
     function getHuman() { return state.players[0]; }
     function getAvgMs(p) { return p.correctCount > 0 ? (p.totalCorrectMs / p.correctCount) : Infinity; }
@@ -2493,6 +2562,7 @@
     const $ = (id) => document.getElementById(id);
 
     function showScreen(name) {
+      hideAbilityPopover(true);
       state.screen = name;
       state.screenEnteredTs = performance.now();
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
@@ -2743,9 +2813,18 @@
       $('playTimerBar').style.width = '100%';
       $('playTimerBar').className = 'h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 transition-[width] duration-75';
 
-      showScreen('play');
-      setTimeout(() => $('answerInput').focus(), 40);
+      // Auto-open in-game keypad on mobile unless the player explicitly switched to their device keyboard
+      const shouldShowNumpad = isTouchMobileDevice()
+        ? !state.manualDeviceKeyboard
+        : !$('numpadContainer').classList.contains('hidden');
+      setNumpadOpen(shouldShowNumpad, false);
 
+      showScreen('play');
+      if (!state.useIngameKeyboard && !isTouchMobileDevice()) {
+        setTimeout(() => $('answerInput').focus(), 40);
+      }
+
+      // Restore round timer loop that was accidentally omitted inside startActiveRound()
       state.roundStartTs = performance.now();
       const tick = (now) => {
         if (state.humanResolved || state.screen !== 'play') return;
@@ -2758,6 +2837,7 @@
         if (remain < 10000) {
           $('playTimerBar').className = 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-[width] duration-75';
         }
+
         if (remain <= 0) {
           resolveHumanSubmission(null, ROUND_TIME_LIMIT_MS, true);
           return;
@@ -2810,7 +2890,9 @@
           $('playMulliganBanner').classList.remove('hidden');
           updatePlayEffectsStrip();
           setTimeout(() => inp.classList.remove('input-mulligan-flash'), 650);
-          inp.focus();
+          if (!state.useIngameKeyboard && !isTouchMobileDevice()) {
+            inp.focus();
+          }
           return;
         }
       }
@@ -3066,9 +3148,8 @@
         const rowBg = p.isHuman
           ? 'bg-cyan-500/15 border-cyan-400/45'
           : 'border-slate-800/70 hover:bg-slate-800/35';
-        const abTooltip = p.abilities.map(id => ABILITY_MAP[id]?.name || id).join(', ');
         const abPill = p.abilities.length > 0
-          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono-num font-bold ab-mirror shrink-0" title="Abilities: ${escHtml(abTooltip)}">⚡${p.abilities.length}</span>`
+          ? `<button type="button" data-player-id="${p.id}" class="ab-pill-trigger inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded text-[9px] font-mono-num font-bold ab-mirror shrink-0 cursor-pointer hover:brightness-125 active:scale-95 transition" aria-label="View ${escHtml(p.name)}'s abilities">⚡${p.abilities.length}</button>`
           : '';
 
         return `<div class="grid grid-cols-12 gap-2 px-4 sm:px-5 items-center border-b ${rowBg} text-xs font-mono-num" style="height:${ROW_HEIGHT}px;">
@@ -3106,6 +3187,92 @@
         vp.scrollTop = Math.max(0, idx * ROW_HEIGHT - vp.clientHeight / 2 + ROW_HEIGHT / 2);
         renderVirtualRows();
       }
+    }
+
+    /* =========================================================================
+       10b. BOT ABILITIES HOVER / CLICK POPOVER
+    ========================================================================= */
+    const abPopState = {
+      trigger: null,
+      pinned: false,
+      hideTimer: null
+    };
+
+    function clearAbPopHideTimer() {
+      if (abPopState.hideTimer) {
+        clearTimeout(abPopState.hideTimer);
+        abPopState.hideTimer = null;
+      }
+    }
+
+    function hideAbilityPopover(force = false) {
+      if (!force && abPopState.pinned) return;
+      clearAbPopHideTimer();
+      $('abilityPopover').classList.add('hidden');
+      abPopState.trigger = null;
+      abPopState.pinned = false;
+    }
+
+    function positionAbilityPopover(triggerEl) {
+      const pop = $('abilityPopover');
+      const rect = triggerEl.getBoundingClientRect();
+      const pad = 12;
+      const popW = pop.offsetWidth || 288;
+      const popH = pop.offsetHeight || 160;
+
+      // Center over trigger and clamp cleanly within the viewport width
+      let left = rect.left + rect.width / 2 - popW / 2;
+      left = Math.max(pad, Math.min(window.innerWidth - popW - pad, left));
+
+      // Place below trigger if room, otherwise flip above
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - pad && rect.top - popH - 8 >= pad) {
+        top = rect.top - popH - 8;
+      } else if (top + popH > window.innerHeight - pad) {
+        top = Math.max(pad, window.innerHeight - popH - pad);
+      }
+
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function showAbilityPopover(triggerEl, pin = false) {
+      const pid = parseInt(triggerEl.dataset.playerId, 10);
+      if (Number.isNaN(pid)) return;
+      const p = (state.players[pid] && state.players[pid].id === pid)
+        ? state.players[pid]
+        : state.players.find(pl => pl.id === pid);
+      if (!p || !p.abilities || p.abilities.length === 0) return;
+
+      clearAbPopHideTimer();
+      abPopState.trigger = triggerEl;
+      if (pin) abPopState.pinned = true;
+
+      $('abPopName').textContent = p.name;
+      const tierBadge = p.isHuman
+        ? '<span class="px-1.5 py-0.5 rounded font-bold diff-human">YOU</span>'
+        : `<span class="px-1.5 py-0.5 rounded font-bold ${p.diff.badge}">${p.diff.label}</span>`;
+      const countTxt = `${p.abilities.length} ${p.abilities.length === 1 ? 'ability' : 'abilities'}`;
+      $('abPopMeta').innerHTML = `${tierBadge}<span class="font-mono-num text-slate-400">• ${countTxt}</span>`;
+
+      $('abPopList').innerHTML = p.abilities.map(id => {
+        const ab = ABILITY_MAP[id];
+        if (!ab) return '';
+        return `<div class="rounded-lg p-2 border border-slate-800/90 bg-slate-900/85">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 font-bold text-xs text-white">
+              <span class="p-1 rounded ${ab.badge} [&>svg]:w-3 [&>svg]:h-3">${ab.icon}</span>
+              <span>${escHtml(ab.name)}</span>
+            </span>
+            <span class="text-[9px] font-mono-num text-slate-400 shrink-0">Lv ${ab.unlockLv}</span>
+          </div>
+          <p class="mt-1 text-[11px] leading-snug text-slate-300">${escHtml(ab.desc)}</p>
+        </div>`;
+      }).join('');
+
+      const pop = $('abilityPopover');
+      pop.classList.remove('hidden');
+      positionAbilityPopover(triggerEl);
     }
 
     /* =========================================================================
@@ -3183,7 +3350,7 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-slate-400 w-6">#${p.rank}</span>
             <span class="truncate font-sans font-semibold text-white">${escHtml(p.name)}</span>
-            ${p.abilities.length ? `<span class="px-1 rounded text-[9px] ab-mirror">⚡${p.abilities.length}</span>` : ''}
+            ${p.abilities.length ? `<button type="button" data-player-id="${p.id}" class="ab-pill-trigger inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded text-[9px] font-mono-num font-bold ab-mirror shrink-0 cursor-pointer hover:brightness-125 active:scale-95 transition" aria-label="View ${escHtml(p.name)}'s abilities">⚡${p.abilities.length}</button>` : ''}
             ${renderFlameBadge(p.streak, playerHasAbility(p, 'streak_shield'))}
           </div>
           <div class="flex items-center gap-2 shrink-0">${renderHeartsCompact(p.hearts)}</div>
@@ -3631,7 +3798,19 @@
           submitAnswerFromInput();
         }
       };
-      $('toggleNumpadBtn').onclick = () => { $('numpadContainer').classList.toggle('hidden'); $('answerInput').focus(); };
+      // Guard against mobile browsers attempting to focus/open the native OS keyboard while keypad mode is on
+      $('answerInput').addEventListener('focus', (e) => {
+        if (state.useIngameKeyboard) {
+          e.target.blur();
+        }
+      });
+      $('toggleNumpadBtn').onclick = () => {
+        const willOpen = $('numpadContainer').classList.contains('hidden');
+        setNumpadOpen(willOpen, true);
+        if (!willOpen && !state.useIngameKeyboard) {
+          $('answerInput').focus();
+        }
+      };
       document.querySelectorAll('.numpad-btn').forEach(btn => {
         btn.onclick = () => {
           const k = btn.dataset.key;
@@ -3640,13 +3819,17 @@
           else if (k === 'ENTER') submitAnswerFromInput();
           else if (k === '-') { if (!inp.value.startsWith('-')) inp.value = '-' + inp.value; }
           else if (inp.value.length < 7) inp.value += k;
-          inp.focus();
+          // Only refocus input on non-mobile desktop sessions so the device keyboard never pops up
+          if (!state.useIngameKeyboard && !isTouchMobileDevice()) {
+            inp.focus();
+          }
         };
       });
 
       // Global keyboard shortcuts (with repeat & post-transition guard!)
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          hideAbilityPopover(true);
           $('xpRoadModal').classList.add('hidden');
           $('advStatsModal').classList.add('hidden');
           $('rulesModal').classList.add('hidden');
@@ -3656,7 +3839,24 @@
           return;
         }
         if (state.screen === 'play') {
-          if (document.activeElement !== $('answerInput') && (/[0-9\-]/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter')) {
+          if (state.useIngameKeyboard) {
+            // Support Bluetooth/hardware keyboards on mobile without focusing the input
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const inp = $('answerInput');
+            if (/^[0-9]$/.test(e.key)) {
+              e.preventDefault();
+              if (inp.value.length < 7) inp.value += e.key;
+            } else if (e.key === '-') {
+              e.preventDefault();
+              if (!inp.value.startsWith('-')) inp.value = '-' + inp.value;
+            } else if (e.key === 'Backspace') {
+              e.preventDefault();
+              inp.value = inp.value.slice(0, -1);
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              submitAnswerFromInput();
+            }
+          } else if (document.activeElement !== $('answerInput') && (/[0-9\-]/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter')) {
             $('answerInput').focus();
           }
         } else if (state.screen === 'result' && (e.key === 'Enter' || e.key === ' ')) {
@@ -3675,12 +3875,66 @@
       $('resSpectateQuickBtn').onclick = openSpectateMode;
       $('resFinalQuickBtn').onclick = showFinalPlacementScreen;
 
+      // Bot abilities popover (mouse hover + click/tap pinning for mobile)
+      $('abPopCloseBtn').onclick = (e) => {
+        e.stopPropagation();
+        hideAbilityPopover(true);
+      };
+      document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const trigger = e.target.closest?.('.ab-pill-trigger');
+        if (trigger) {
+          if (abPopState.pinned && abPopState.trigger !== trigger) return;
+          showAbilityPopover(trigger, false);
+        } else if (e.target.closest?.('#abilityPopover')) {
+          clearAbPopHideTimer();
+        }
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse' || abPopState.pinned) return;
+        const trigger = e.target.closest?.('.ab-pill-trigger');
+        const pop = e.target.closest?.('#abilityPopover');
+        if (!trigger && !pop) return;
+        const to = e.relatedTarget;
+        if (to && (to.closest?.('.ab-pill-trigger') || to.closest?.('#abilityPopover'))) return;
+        clearAbPopHideTimer();
+        abPopState.hideTimer = setTimeout(() => hideAbilityPopover(false), 120);
+      });
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest?.('.ab-pill-trigger');
+        if (trigger) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (abPopState.pinned && abPopState.trigger === trigger) {
+            hideAbilityPopover(true);
+          } else {
+            showAbilityPopover(trigger, true);
+          }
+          return;
+        }
+        if (!e.target.closest?.('#abilityPopover') && !$('abilityPopover').classList.contains('hidden')) {
+          hideAbilityPopover(true);
+        }
+      });
+      window.addEventListener('resize', () => hideAbilityPopover(true), { passive: true });
+
       // Leaderboard controls
-      $('lbScrollViewport').addEventListener('scroll', renderVirtualRows, { passive: true });
-      $('lbSearchInput').oninput = (e) => { state.lbSearch = e.target.value; applyLeaderboardFilter(); };
-      $('lbJumpMeBtn').onclick = jumpToHumanInLeaderboard;
+      $('lbScrollViewport').addEventListener('scroll', () => {
+        hideAbilityPopover(true);
+        renderVirtualRows();
+      }, { passive: true });
+      $('lbSearchInput').oninput = (e) => {
+        hideAbilityPopover(true);
+        state.lbSearch = e.target.value;
+        applyLeaderboardFilter();
+      };
+      $('lbJumpMeBtn').onclick = () => {
+        hideAbilityPopover(true);
+        jumpToHumanInLeaderboard();
+      };
       document.querySelectorAll('.lb-filter').forEach(btn => {
         btn.onclick = () => {
+          hideAbilityPopover(true);
           state.lbFilter = btn.dataset.filter;
           document.querySelectorAll('.lb-filter').forEach(b => {
             const active = b === btn;
