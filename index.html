@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Math Royale — 1,000-Player Mental Math Battle Royale</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #07090f;
+      --bg-1: #0e1320;
+      --bg-2: #141b2d;
+      --border: rgba(148, 163, 184, 0.14);
+      --cyan: #22d3ee;
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --gold: #facc15;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-0);
+      color: #e2e8f0;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(34, 211, 238, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(139, 92, 246, 0.08), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .font-display { font-family: 'Orbitron', 'Space Grotesk', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(20, 27, 45, 0.90), rgba(11, 16, 28, 0.92));
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-soft {
+      background: rgba(14, 19, 32, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.11);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 0 32px rgba(34, 211, 238, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .btn-primary:active { transform: translateY(1px) scale(0.99); }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.75); border-color: rgba(34, 211, 238, 0.45); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes countPulse {
+      0% { transform: scale(1.45); opacity: 0.2; }
+      35% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.94); opacity: 0.9; }
+    }
+    .animate-count { animation: countPulse 0.85s ease-out forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.32s ease; }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.08) rotate(1.5deg); }
+    }
+    .flame-anim { animation: flameFlicker 1.2s ease-in-out infinite; transform-origin: center bottom; }
+
+    @keyframes thinkingDots {
+      0%, 20% { opacity: 0.25; }
+      50% { opacity: 1; }
+      100% { opacity: 0.25; }
+    }
+    .dot-1 { animation: thinkingDots 1.2s infinite 0s; }
+    .dot-2 { animation: thinkingDots 1.2s infinite 0.2s; }
+    .dot-3 { animation: thinkingDots 1.2s infinite 0.4s; }
+
+    /* Custom Scrollbar for Virtual Leaderboard */
+    .lb-scroll::-webkit-scrollbar { width: 8px; }
+    .lb-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.7); border-radius: 999px; }
+    .lb-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); border-radius: 999px; }
+    .lb-scroll::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.65); }
+
+    /* Difficulty Badges */
+    .diff-sloth { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .diff-vvslow { background: rgba(45, 212, 191, 0.14); color: #99f6e4; border: 1px solid rgba(45, 212, 191, 0.32); }
+    .diff-vslow { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.36); }
+    .diff-slow { background: rgba(132, 204, 22, 0.16); color: #bef264; border: 1px solid rgba(132, 204, 22, 0.38); }
+    .diff-avg { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40); }
+    .diff-fast { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.44); }
+    .diff-vfast { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.48); }
+    .diff-master {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.26), rgba(139, 92, 246, 0.32));
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.72);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+    .diff-human {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(59, 130, 246, 0.24));
+      color: #a5f3fc;
+      border: 1px solid rgba(34, 211, 238, 0.65);
+    }
+
+    input[type="range"].audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      outline: none;
+    }
+    input[type="range"].audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #22d3ee;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+    }
+    input[type="range"].audio-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: none;
+      border-radius: 50%;
+      background: #22d3ee;
+      cursor: pointer;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== PERSISTENT TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-700/40 bg-[#07090f]/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand -->
+      <button id="brandHomeBtn" class="flex items-center gap-2 text-left group shrink-0" title="Math Royale">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5v14"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <div class="font-display font-extrabold text-sm tracking-wider text-white">MATH <span class="text-cyan-400">ROYALE</span></div>
+          <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">1,000-Player Arena</div>
+        </div>
+      </button>
+
+      <!-- Live Match Pill (Visible during match/spectate) -->
+      <div id="topMatchPill" class="hidden items-center gap-2 sm:gap-3 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/60 text-xs font-mono-num">
+        <span class="text-slate-400">R<span id="topRoundNum" class="text-white font-bold">1</span></span>
+        <span class="h-3 w-px bg-slate-700"></span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="topAliveCount" class="text-emerald-300 font-bold">1000</span>
+          <span class="text-slate-400 hidden sm:inline">ALIVE</span>
+        </span>
+      </div>
+
+      <!-- Right: Level/XP + Audio Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Mini Level & XP -->
+        <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700/50">
+          <span class="font-display font-bold text-xs text-cyan-300">LV <span id="topLevelNum">1</span></span>
+          <div class="w-20 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="topXpBar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Music Control -->
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700/50">
+          <button id="musicToggleBtn" class="text-xs font-semibold flex items-center gap-1 text-slate-300 hover:text-cyan-300 transition" title="Toggle Lo-Fi Music">
+            <svg id="musicIconOn" class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <svg id="musicIconOff" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+            <span class="hidden lg:inline">MUS</span>
+          </button>
+          <input id="musicVolSlider" type="range" min="0" max="1" step="0.02" value="0.35" class="audio-slider w-12 hidden sm:block" aria-label="Music Volume" />
+        </div>
+
+        <!-- SFX Control -->
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700/50">
+          <button id="sfxToggleBtn" class="text-xs font-semibold flex items-center gap-1 text-slate-300 hover:text-violet-300 transition" title="Toggle Sound Effects">
+            <svg id="sfxIconOn" class="w-4 h-4 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="sfxIconOff" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span class="hidden lg:inline">SFX</span>
+          </button>
+          <input id="sfxVolSlider" type="range" min="0" max="1" step="0.02" value="0.65" class="audio-slider w-12 hidden sm:block" aria-label="SFX Volume" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 flex flex-col justify-center">
+
+    <!-- ==================== SCREEN 1: MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen active animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left Hero & Play Card -->
+        <div class="lg:col-span-7 panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-violet-500/10 blur-3xl"></div>
+
+          <div class="relative">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wider uppercase mb-4">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              1 Human vs 999 Bots
+            </div>
+            <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-none">
+              MATH <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400">ROYALE</span>
+            </h1>
+            <p class="mt-3 text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+              Out-think, out-type, and outlast <span class="text-white font-semibold">999 bots</span> across 8 difficulty tiers.
+              Start with <span class="text-rose-400 font-semibold">5 hearts</span>, build fiery answer streaks for uncapped bonus hearts,
+              and claim <span class="text-amber-300 font-semibold">#1</span>.
+            </p>
+
+            <!-- Player Name Input -->
+            <div class="mt-6 max-w-sm">
+              <label for="playerNameInput" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Your Gamer Tag</label>
+              <input id="playerNameInput" type="text" maxlength="18" placeholder="Enter your tag..."
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 outline-none text-white font-semibold tracking-wide transition" />
+            </div>
+          </div>
+
+          <div class="relative mt-7 flex flex-wrap items-center gap-3">
+            <button id="playMatchBtn" class="btn-primary px-8 py-4 rounded-xl font-display font-extrabold text-base sm:text-lg tracking-wider text-white flex items-center gap-2.5 cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              PLAY MATCH
+            </button>
+            <button id="openRulesBtn" class="btn-secondary px-5 py-4 rounded-xl text-sm font-semibold text-slate-200 flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              Rules & Odds
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Level/XP & Lifetime Stats -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- Level & XP Card -->
+          <div class="panel rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/25 to-violet-600/30 border border-cyan-400/40 flex flex-col items-center justify-center leading-none">
+                  <span class="text-[9px] font-bold text-cyan-300 tracking-widest">LVL</span>
+                  <span id="menuLevelNum" class="font-display font-extrabold text-xl text-white">1</span>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-white">Competitor Rank</div>
+                  <div id="menuXpText" class="text-xs font-mono-num text-slate-400">0 / 100 XP</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Next Level</div>
+                <div id="menuXpRemaining" class="text-xs font-mono-num text-cyan-300 font-bold">100 XP</div>
+              </div>
+            </div>
+            <div class="mt-3.5 h-2.5 rounded-full bg-slate-900 border border-slate-700/60 overflow-hidden">
+              <div id="menuXpBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Lifetime Stats Card -->
+          <div class="panel rounded-2xl p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <h2 class="font-display font-bold text-sm tracking-wider text-white uppercase">Lifetime Stats</h2>
+                <button id="openResetModalBtn" class="text-xs text-slate-400 hover:text-rose-400 transition cursor-pointer">Reset Stats</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
+                <div class="panel-soft rounded-xl p-3 text-center border-amber-400/20">
+                  <div class="text-[10px] uppercase tracking-wider text-amber-300/90 font-bold">1st Place</div>
+                  <div id="statWins" class="font-display font-extrabold text-2xl text-amber-300 mt-0.5">0</div>
+                </div>
+                <div class="panel-soft rounded-xl p-3 text-center border-violet-400/20">
+                  <div class="text-[10px] uppercase tracking-wider text-violet-300 font-bold">Top 10</div>
+                  <div id="statTop10" class="font-display font-extrabold text-2xl text-violet-300 mt-0.5">0</div>
+                </div>
+                <div class="panel-soft rounded-xl p-3 text-center border-cyan-400/20">
+                  <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Top 50</div>
+                  <div id="statTop50" class="font-display font-extrabold text-2xl text-cyan-300 mt-0.5">0</div>
+                </div>
+                <div class="panel-soft rounded-xl p-3 text-center border-emerald-400/20">
+                  <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Top 100</div>
+                  <div id="statTop100" class="font-display font-extrabold text-2xl text-emerald-300 mt-0.5">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-700/40 grid grid-cols-3 gap-2 text-center text-xs">
+              <div>
+                <div class="text-slate-400">Matches</div>
+                <div id="statGames" class="font-mono-num font-bold text-white mt-0.5">0</div>
+              </div>
+              <div>
+                <div class="text-slate-400">Best Rank</div>
+                <div id="statBestRank" class="font-mono-num font-bold text-cyan-300 mt-0.5">—</div>
+              </div>
+              <div>
+                <div class="text-slate-400">Best Streak</div>
+                <div id="statBestStreak" class="font-mono-num font-bold text-orange-300 mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Flame Tier Strip -->
+      <div class="mt-4 panel-soft rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <span class="text-slate-400 font-semibold uppercase tracking-wider">Streak Flames <span class="text-slate-500">(+1 Heart every 3!)</span>:</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="flex items-center gap-1" id="previewFlame3"></span>
+          <span class="flex items-center gap-1" id="previewFlame6"></span>
+          <span class="flex items-center gap-1" id="previewFlame9"></span>
+          <span class="flex items-center gap-1" id="previewFlame12"></span>
+          <span class="flex items-center gap-1" id="previewFlame15"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: 5-SECOND VS SCREEN ==================== -->
+    <section id="screen-vs" class="screen animate-pop">
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/70 text-xs font-mono-num text-cyan-300 font-bold tracking-widest uppercase">
+          Round <span id="vsRoundNum">1</span> • <span id="vsAliveCount">1000</span> Alive
+        </div>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-2 tracking-wide" id="vsTitle">NEXT MATCHUP</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center max-w-4xl mx-auto">
+        <!-- Human Card -->
+        <div class="md:col-span-5 panel rounded-2xl p-6 text-center border-cyan-400/35 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyan-400 to-blue-500"></div>
+          <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase diff-human mb-2">YOU • LV <span id="vsHumanLv">1</span></div>
+          <div class="flex items-center justify-center gap-1.5 flex-wrap">
+            <h3 id="vsHumanName" class="font-display font-extrabold text-2xl text-white break-all">Player</h3>
+            <span id="vsHumanFlame"></span>
+          </div>
+          <div id="vsHumanHearts" class="mt-4 flex items-center justify-center gap-1 text-xl font-mono-num"></div>
+          <div class="mt-2 text-xs text-slate-400">Streak: <span id="vsHumanStreak" class="text-white font-bold font-mono-num">0</span></div>
+        </div>
+
+        <!-- Countdown Core -->
+        <div class="md:col-span-1 flex flex-col items-center justify-center py-2">
+          <div class="text-xs font-display font-bold tracking-widest text-slate-400 mb-1">IN</div>
+          <div id="vsCountdownNum" class="font-display font-black text-5xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-b from-cyan-300 to-violet-400 drop-shadow-[0_0_18px_rgba(34,211,238,0.45)] animate-count">5</div>
+          <div class="mt-1 text-[11px] font-display font-bold text-slate-500 tracking-widest">VS</div>
+        </div>
+
+        <!-- Opponent Card -->
+        <div id="vsOppCard" class="md:col-span-5 panel rounded-2xl p-6 text-center border-violet-400/30 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 to-rose-500"></div>
+          <div id="vsOppDiffBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase diff-avg mb-2">Average</div>
+          <div class="flex items-center justify-center gap-1.5 flex-wrap">
+            <h3 id="vsOppName" class="font-display font-extrabold text-2xl text-white break-all">BotName</h3>
+            <span id="vsOppFlame"></span>
+          </div>
+          <div id="vsOppHearts" class="mt-4 flex items-center justify-center gap-1 text-xl font-mono-num"></div>
+          <div id="vsOppSub" class="mt-2 text-xs text-slate-400">Streak: <span id="vsOppStreak" class="text-white font-bold font-mono-num">0</span></div>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 mt-5">Get ready! Type your answer and press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono-num">Enter</kbd> to submit.</p>
+    </section>
+
+    <!-- ==================== SCREEN 3: ACTIVE ROUND ==================== -->
+    <section id="screen-play" class="screen animate-pop">
+      <div class="max-w-3xl mx-auto">
+        <!-- Matchup Header Bar -->
+        <div class="panel-soft rounded-xl px-4 py-2.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-bold text-cyan-300 truncate" id="playHumanName">You</span>
+            <span id="playHumanFlame"></span>
+            <span id="playHumanHearts" class="font-mono-num text-rose-400 font-bold">♥ 5</span>
+          </div>
+          <div class="font-mono-num font-bold text-slate-300 bg-slate-900/90 px-2.5 py-0.5 rounded-full border border-slate-700/60">
+            R<span id="playRoundNum">1</span>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="playOppStatusChip" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200 text-[11px] font-semibold">
+              <span id="playOppStatusText">THINKING</span>
+              <span id="playOppDots"><span class="dot-1">.</span><span class="dot-2">.</span><span class="dot-3">.</span></span>
+            </span>
+            <span id="playOppHearts" class="font-mono-num text-rose-400 font-bold">♥ 5</span>
+          </div>
+        </div>
+
+        <!-- Question Arena Panel -->
+        <div class="panel rounded-2xl p-5 sm:p-8 text-center relative overflow-hidden">
+          <!-- 60s Timer Bar -->
+          <div class="flex items-center justify-between text-xs font-mono-num mb-1.5">
+            <span class="text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</span>
+            <span id="playTimerText" class="text-cyan-300 font-bold text-sm">60.0s</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 border border-slate-700/50 overflow-hidden mb-6">
+            <div id="playTimerBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 transition-[width] duration-75" style="width:100%"></div>
+          </div>
+
+          <!-- Big Math Problem -->
+          <div class="py-4 sm:py-6">
+            <div class="text-xs uppercase tracking-[0.25em] text-slate-400 font-semibold mb-2">Solve</div>
+            <div id="playQuestionText" class="font-mono-num font-extrabold text-4xl sm:text-6xl text-white tracking-tight select-none">
+              76 × 59 = ?
+            </div>
+          </div>
+
+          <!-- Input Box -->
+          <div id="playInputWrap" class="max-w-sm mx-auto mt-3">
+            <input id="answerInput" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false"
+              placeholder="Type answer..."
+              class="w-full text-center font-mono-num font-bold text-2xl sm:text-3xl px-4 py-3.5 rounded-xl bg-[#070b14] border-2 border-cyan-400/60 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/20 outline-none text-white placeholder:text-slate-600 transition" />
+            <div class="mt-3 flex items-center justify-center gap-2">
+              <button id="submitAnswerBtn" class="btn-primary flex-1 py-3 rounded-xl font-display font-bold text-sm tracking-wider text-white cursor-pointer">
+                SUBMIT (ENTER)
+              </button>
+              <button id="toggleNumpadBtn" class="btn-secondary px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 cursor-pointer" title="Toggle On-Screen Numpad">
+                123
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional On-Screen Numpad -->
+          <div id="numpadContainer" class="hidden max-w-xs mx-auto mt-4 pt-4 border-t border-slate-700/50">
+            <div class="grid grid-cols-3 gap-2 font-mono-num font-bold text-lg">
+              <button data-key="7" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">7</button>
+              <button data-key="8" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">8</button>
+              <button data-key="9" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">9</button>
+              <button data-key="4" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">4</button>
+              <button data-key="5" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">5</button>
+              <button data-key="6" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">6</button>
+              <button data-key="1" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">1</button>
+              <button data-key="2" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">2</button>
+              <button data-key="3" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">3</button>
+              <button data-key="-" class="numpad-btn btn-secondary py-3 rounded-xl text-amber-300 cursor-pointer">−</button>
+              <button data-key="0" class="numpad-btn btn-secondary py-3 rounded-xl text-white cursor-pointer">0</button>
+              <button data-key="BACK" class="numpad-btn btn-secondary py-3 rounded-xl text-rose-300 cursor-pointer">⌫</button>
+            </div>
+            <button data-key="ENTER" class="numpad-btn btn-primary w-full mt-2 py-2.5 rounded-xl font-display font-bold text-sm text-white cursor-pointer">ENTER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: ROUND RESULT OVERLAY ==================== -->
+    <section id="screen-result" class="screen animate-pop">
+      <div class="max-w-3xl mx-auto panel rounded-2xl p-6 sm:p-7">
+        <!-- Outcome Banner -->
+        <div class="text-center">
+          <div id="resOutcomeBadge" class="inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-widest uppercase mb-2">
+            ROUND WON
+          </div>
+          <h2 id="resOutcomeTitle" class="font-display font-black text-3xl sm:text-4xl text-white">Victory!</h2>
+          <div class="mt-2 font-mono-num text-sm sm:text-base text-slate-300">
+            <span id="resQuestionText" class="text-slate-400">76 × 59</span> =
+            <span id="resCorrectAnswer" class="text-cyan-300 font-extrabold text-lg">4484</span>
+          </div>
+        </div>
+
+        <!-- Streak / Heart Callout -->
+        <div id="resStreakBanner" class="hidden mt-4 px-4 py-2.5 rounded-xl bg-amber-500/12 border border-amber-400/40 text-center text-sm font-bold text-amber-200 flex items-center justify-center gap-2"></div>
+
+        <!-- Side-by-Side Comparison -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Human Result -->
+          <div class="panel-soft rounded-xl p-4 border-cyan-400/25">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-white truncate" id="resHumanName">You</span>
+                <span id="resHumanFlame"></span>
+              </div>
+              <span id="resHumanCorrectTag" class="px-2 py-0.5 rounded text-[11px] font-bold">✓ CORRECT</span>
+            </div>
+            <div class="space-y-1.5 text-xs font-mono-num">
+              <div class="flex justify-between"><span class="text-slate-400">Your Answer</span><span id="resHumanAns" class="text-white font-bold">4484</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Speed</span><span id="resHumanTime" class="text-cyan-300 font-bold">3.42s</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Hearts</span><span id="resHumanHearts" class="text-white font-bold">♥ 5</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Streak</span><span id="resHumanStreak" class="text-white font-bold">1</span></div>
+            </div>
+          </div>
+
+          <!-- Bot Result -->
+          <div class="panel-soft rounded-xl p-4 border-slate-700/60">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-white truncate" id="resOppName">BotName</span>
+                <span id="resOppFlame"></span>
+              </div>
+              <span id="resOppCorrectTag" class="px-2 py-0.5 rounded text-[11px] font-bold">✗ WRONG</span>
+            </div>
+            <div id="resOppDetails" class="space-y-1.5 text-xs font-mono-num">
+              <div class="flex justify-between"><span class="text-slate-400">Difficulty</span><span id="resOppDiff"></span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Speed</span><span id="resOppTime" class="text-violet-300 font-bold">6.81s</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Hearts</span><span id="resOppHearts" class="text-white font-bold">♥ 4</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Streak</span><span id="resOppStreak" class="text-white font-bold">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button id="resToLeaderboardBtn" class="btn-primary px-7 py-3 rounded-xl font-display font-bold text-sm tracking-wider text-white cursor-pointer">
+            VIEW LEADERBOARD (ENTER)
+          </button>
+          <button id="resSpectateQuickBtn" class="hidden btn-secondary px-5 py-3 rounded-xl font-semibold text-sm text-cyan-300 cursor-pointer">
+            Spectate Match
+          </button>
+          <button id="resFinalQuickBtn" class="hidden btn-secondary px-5 py-3 rounded-xl font-semibold text-sm text-amber-300 cursor-pointer">
+            View Final Placement
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: VIRTUALIZED 1,000-PLAYER LEADERBOARD ==================== -->
+    <section id="screen-leaderboard" class="screen animate-pop">
+      <div class="panel rounded-2xl overflow-hidden flex flex-col">
+        <!-- Header -->
+        <div class="p-4 sm:p-5 border-b border-slate-700/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white">
+              ROUND <span id="lbRoundNum" class="text-cyan-400">1</span> LEADERBOARD
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5 font-mono-num">
+              <span id="lbAliveCount" class="text-emerald-400 font-bold">520</span> Alive •
+              <span id="lbElimThisRound" class="text-rose-400 font-bold">0</span> Eliminated this round
+            </p>
+          </div>
+          <div id="lbActionBtns" class="flex flex-wrap items-center gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="px-4 sm:px-5 py-3 bg-slate-900/55 border-b border-slate-700/40 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-filter="all" class="lb-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 cursor-pointer">All</button>
+            <button data-filter="alive" class="lb-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Alive</button>
+            <button data-filter="eliminated" class="lb-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Eliminated</button>
+            <button data-filter="top50" class="lb-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Top 50</button>
+          </div>
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <input id="lbSearchInput" type="text" placeholder="Search tag or #rank..."
+              class="w-full sm:w-48 px-3 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 outline-none text-xs text-white font-mono-num" />
+            <button id="lbJumpMeBtn" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold text-cyan-300 whitespace-nowrap cursor-pointer">
+              Jump to Me
+            </button>
+          </div>
+        </div>
+
+        <!-- Column Headers -->
+        <div class="grid grid-cols-12 gap-2 px-4 sm:px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-950/60 border-b border-slate-800">
+          <div class="col-span-2 sm:col-span-1">Rank</div>
+          <div class="col-span-5 sm:col-span-4">Player</div>
+          <div class="hidden sm:block sm:col-span-2">Tier</div>
+          <div class="col-span-2 sm:col-span-1 text-center">♥</div>
+          <div class="hidden sm:block sm:col-span-1 text-center">Streak</div>
+          <div class="hidden sm:block sm:col-span-2 text-right">Avg Time</div>
+          <div class="col-span-3 sm:col-span-1 text-right">Status</div>
+        </div>
+
+        <!-- Virtualized Scroll Viewport -->
+        <div id="lbScrollViewport" class="lb-scroll relative overflow-y-auto h-[420px] sm:h-[460px] bg-[#080c16]/70">
+          <div id="lbVirtualSpacer" class="relative w-full">
+            <div id="lbVirtualRows" class="absolute inset-x-0 top-0"></div>
+          </div>
+          <div id="lbEmptyState" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
+            No players match your filter.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: SPECTATE MODE ==================== -->
+    <section id="screen-spectate" class="screen animate-pop">
+      <div class="panel rounded-2xl overflow-hidden">
+        <!-- Spectate Header -->
+        <div class="p-4 sm:p-5 border-b border-slate-700/50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 text-[10px] font-bold uppercase tracking-widest mb-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+              Spectator Mode
+            </div>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white">
+              ROUND <span id="specRoundNum" class="text-cyan-400">1</span> •
+              <span id="specAliveCount" class="text-emerald-400">100</span> ALIVE
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="specNextRoundBtn" class="btn-primary px-4 py-2 rounded-lg text-xs font-display font-bold text-white cursor-pointer">Next Round</button>
+            <button id="specAutoBtn" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-semibold text-cyan-300 cursor-pointer">Auto: OFF</button>
+            <button id="specFastBtn" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-semibold text-violet-300 cursor-pointer">Auto Fast</button>
+            <button id="specSkipEndBtn" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-semibold text-amber-300 cursor-pointer">Skip to End</button>
+            <button id="specToResultsBtn" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-200 cursor-pointer">My Results</button>
+          </div>
+        </div>
+
+        <!-- Champion Banner (shown when match ends) -->
+        <div id="specChampionBanner" class="hidden p-5 bg-gradient-to-r from-amber-500/15 via-violet-500/15 to-cyan-500/15 border-b border-amber-400/35 text-center">
+          <div class="text-xs font-display font-bold tracking-widest text-amber-300 uppercase">Champion Crowned!</div>
+          <div id="specChampName" class="font-display font-black text-2xl sm:text-3xl text-white mt-1">—</div>
+          <div id="specChampMeta" class="text-xs font-mono-num text-slate-300 mt-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-slate-700/40">
+          <!-- Featured Matchups -->
+          <div class="lg:col-span-7 p-4 sm:p-5">
+            <h3 class="font-display font-bold text-xs tracking-widest uppercase text-slate-400 mb-3">Featured Matchups</h3>
+            <div id="specFeaturedList" class="space-y-3"></div>
+          </div>
+
+          <!-- Top Alive Leaderboard -->
+          <div class="lg:col-span-5 p-4 sm:p-5 bg-slate-950/35">
+            <h3 class="font-display font-bold text-xs tracking-widest uppercase text-slate-400 mb-3">Top Remaining Contenders</h3>
+            <div id="specTopList" class="space-y-1.5 font-mono-num text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 7: FINAL PLACEMENT & XP ==================== -->
+    <section id="screen-final" class="screen animate-pop">
+      <div class="max-w-3xl mx-auto panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-cyan-500/12 blur-3xl"></div>
+
+        <div class="relative text-center">
+          <div id="finalMilestones" class="flex flex-wrap items-center justify-center gap-2 mb-3"></div>
+          <div class="text-xs uppercase tracking-[0.25em] text-slate-400 font-semibold">Final Placement</div>
+          <div id="finalRankText" class="font-display font-black text-5xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-200 to-cyan-400 mt-1">
+            #1 <span class="text-xl sm:text-2xl text-slate-500">/ 1000</span>
+          </div>
+          <div id="finalChampLine" class="mt-2 text-xs sm:text-sm text-slate-300"></div>
+        </div>
+
+        <!-- Match Summary Stats -->
+        <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
+          <div class="panel-soft rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Rounds Survived</div>
+            <div id="finalRounds" class="font-mono-num font-bold text-lg text-white mt-0.5">0</div>
+          </div>
+          <div class="panel-soft rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Accuracy</div>
+            <div id="finalAccuracy" class="font-mono-num font-bold text-lg text-emerald-300 mt-0.5">0%</div>
+          </div>
+          <div class="panel-soft rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Avg Speed</div>
+            <div id="finalAvgTime" class="font-mono-num font-bold text-lg text-cyan-300 mt-0.5">—</div>
+          </div>
+          <div class="panel-soft rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Fastest Correct</div>
+            <div id="finalFastest" class="font-mono-num font-bold text-lg text-sky-300 mt-0.5">—</div>
+          </div>
+          <div class="panel-soft rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Peak Streak</div>
+            <div id="finalPeakStreak" class="font-mono-num font-bold text-lg text-orange-300 mt-0.5 flex items-center justify-center gap-1">0</div>
+          </div>
+          <div class="panel-soft rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Elite Bots Beaten</div>
+            <div id="finalElitesBeaten" class="font-mono-num font-bold text-lg text-violet-300 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- XP Breakdown & Animated Level Bar -->
+        <div class="mt-5 panel-soft rounded-xl p-4 sm:p-5 border-cyan-400/25">
+          <div id="finalLevelUpBanner" class="hidden mb-3 px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500/25 via-cyan-500/25 to-violet-500/25 border border-amber-300/60 text-center font-display font-extrabold text-sm tracking-widest text-amber-200 animate-pulse">
+            ★ LEVEL UP! ★
+          </div>
+          <div class="flex items-center justify-between text-xs font-mono-num mb-2">
+            <span class="font-display font-bold text-cyan-300 text-sm">LEVEL <span id="finalLevelNum">1</span></span>
+            <span class="text-emerald-300 font-bold">+<span id="finalXpTotal">0</span> XP EARNED</span>
+          </div>
+          <div class="h-3 rounded-full bg-slate-950 border border-slate-700/70 overflow-hidden">
+            <div id="finalXpBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 transition-all duration-700" style="width:0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono-num text-slate-400 mt-1.5">
+            <span id="finalXpProgressText">0 / 100 XP</span>
+            <span id="finalXpBreakdownText">Placement + Bonuses</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button id="finalPlayAgainBtn" class="btn-primary px-8 py-3.5 rounded-xl font-display font-bold text-sm tracking-wider text-white cursor-pointer">
+            PLAY AGAIN
+          </button>
+          <button id="finalMenuBtn" class="btn-secondary px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-200 cursor-pointer">
+            Main Menu
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== RULES & ODDS MODAL ==================== -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700/50">
+        <h3 class="font-display font-extrabold text-lg text-white">Rules, Odds & XP Guide</h3>
+        <button id="closeRulesBtn" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="mt-4 space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h4 class="font-bold text-cyan-300 uppercase tracking-wider text-xs mb-1">Core Format</h4>
+          <p>1,000 competitors (You + 999 bots) start with <strong class="text-white">5 hearts</strong>. Every round, players are paired 1v1 with unique random questions (<code class="font-mono-num text-cyan-200">+ − × ÷</code>). Answer faster and correctly to keep your heart! Wrong answer or timeout loses a heart. If both answer wrong, both lose a heart. Odd player counts grant one lucky <strong class="text-white">Bye</strong> (still must answer right).</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-orange-300 uppercase tracking-wider text-xs mb-1">Streaks & Uncapped Hearts</h4>
+          <p>Every <strong class="text-white">3 correct answers in a row</strong> (3, 6, 9, 12, 15, ...) awards <strong class="text-rose-300">+1 bonus heart</strong> (uncapped!). Flame icons upgrade at <span class="text-orange-400 font-bold">3 Orange</span>, <span class="text-red-400 font-bold">6 Red</span>, <span class="text-sky-400 font-bold">9 Blue</span>, <span class="text-purple-400 font-bold">12 Purple</span>, and <span class="text-yellow-300 font-bold">15+ Gold/White</span>.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-violet-300 uppercase tracking-wider text-xs mb-2">Bot Spawn Odds & Tuning</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono-num text-xs">
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vslow">Very Slow</span></span><span>30.0% • 86% • 11–22s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vvslow">V.V. Slow</span></span><span>22.0% • 82% • 16–30s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-slow">Slow</span></span><span>17.5% • 90% • 7.5–15s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-avg">Average</span></span><span>12.5% • 93% • 5–10.5s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-fast">Fast</span></span><span>8.5% • 96% • 3.2–6.8s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-sloth">Sloth</span></span><span>5.5% • 50% • 22–42s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vfast">Very Fast</span></span><span>3.7% • 98% • 2–4.2s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-master">Master</span></span><span>0.3% • 100% • 1.1–2.4s</span></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Harder questions (like <code class="font-mono-num">76 × 59</code>) dynamically slow all bots down by up to ~3×.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-emerald-300 uppercase tracking-wider text-xs mb-1">Tiebreaker & XP</h4>
+          <p>Equal hearts or same-round eliminations are broken by <strong class="text-white">fastest average correct answer time</strong>. Level XP scales smoothly: <code class="font-mono-num text-cyan-200">100 + 35(L-1) + 4.5(L-1)²</code>.</p>
+        </div>
+      </div>
+      <div class="mt-5 text-right">
+        <button id="closeRulesBtn2" class="btn-primary px-5 py-2 rounded-lg text-xs font-display font-bold text-white cursor-pointer">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET STATS MODAL ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-sm w-full p-6 text-center animate-pop">
+      <h3 class="font-display font-extrabold text-lg text-white">Reset Lifetime Stats?</h3>
+      <p class="text-sm text-slate-300 mt-2">This will reset your placement stats, level, and XP back to Level 1 (0 XP).</p>
+      <div class="mt-5 flex items-center justify-center gap-3">
+        <button id="cancelResetBtn" class="btn-secondary px-5 py-2 rounded-lg text-sm font-semibold text-slate-200 cursor-pointer">Cancel</button>
+        <button id="confirmResetBtn" class="px-5 py-2 rounded-lg text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+       1. CONSTANTS & DIFFICULTY CONFIG
+    ========================================================================= */
+    const STORAGE_KEY = 'math_royale_save_v1';
+    const TOTAL_PLAYERS = 1000;
+    const ROUND_TIME_LIMIT_MS = 60000;
+    const ROW_HEIGHT = 44;
+
+    // Exact rarity order requested (most common -> rarest)
+    const DIFFICULTIES = [
+      { id: 'vslow',  label: 'Very Slow',      badge: 'diff-vslow',  weight: 30.0, acc: 0.86, minS: 11.0, maxS: 22.0 },
+      { id: 'vvslow', label: 'Very Very Slow', badge: 'diff-vvslow', weight: 22.0, acc: 0.82, minS: 16.0, maxS: 30.0 },
+      { id: 'slow',   label: 'Slow',           badge: 'diff-slow',   weight: 17.5, acc: 0.90, minS: 7.5,  maxS: 15.0 },
+      { id: 'avg',    label: 'Average',        badge: 'diff-avg',    weight: 12.5, acc: 0.93, minS: 5.0,  maxS: 10.5 },
+      { id: 'fast',   label: 'Fast',           badge: 'diff-fast',   weight: 8.5,  acc: 0.96, minS: 3.2,  maxS: 6.8  },
+      { id: 'sloth',  label: 'Sloth',          badge: 'diff-sloth',  weight: 5.5,  acc: 0.50, minS: 22.0, maxS: 42.0 },
+      { id: 'vfast',  label: 'Very Fast',      badge: 'diff-vfast',  weight: 3.7,  acc: 0.98, minS: 2.0,  maxS: 4.2  },
+      { id: 'master', label: 'Master',         badge: 'diff-master', weight: 0.3,  acc: 1.00, minS: 1.1,  maxS: 2.4  }
+    ];
+    const DIFF_MAP = Object.fromEntries(DIFFICULTIES.map(d => [d.id, d]));
+
+    const TAG_PREFIXES = [
+      'Neon','Volt','Frost','Turbo','Pixel','Nova','Cyber','Apex','Aero','Hyper',
+      'Echo','Vex','Flux','Solar','Lunar','Cryo','Pulse','Drift','Prism','Shadow',
+      'Blitz','Alpha','Omega','Delta','Sigma','Sonic','Astro','Cosmo','Zeno','Krypt',
+      'Rogue','Prime','Ultra','Aero','Hex','Vector','Orbit','Quark','Byte','Logic'
+    ];
+    const TAG_NOUNS = [
+      'Cipher','Viper','Fox','Byte','Otter','Pulse','Drift','Hawk','Wolf','Spark',
+      'Knight','Panda','Lynx','Raven','Titan','Ghost','Tiger','Comet','Meteor','Laser',
+      'Core','Node','Pilot','Ninja','Mage','Archer','Solver','Mind','Matrix','Sparky',
+      'Falcon','Cobra','Shark','Bison','Draco','Phoenix','Vector','Glyph','Quill','Wisp'
+    ];
+
+    /* =========================================================================
+       2. PERSISTENT SAVE DATA (Stats, XP, Audio)
+    ========================================================================= */
+    const DEFAULT_SAVE = {
+      name: 'PlayerOne',
+      level: 1,
+      xp: 0,
+      stats: {
+        games: 0,
+        wins: 0,
+        top10: 0,
+        top50: 0,
+        top100: 0,
+        bestRank: null,
+        bestStreak: 0,
+        fastestMs: null,
+        totalCorrect: 0
+      },
+      audio: {
+        musicOn: true,
+        musicVol: 0.35,
+        sfxOn: true,
+        sfxVol: 0.65
+      }
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_SAVE);
+        const parsed = JSON.parse(raw);
+        return {
+          name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 18) : 'PlayerOne',
+          level: Math.max(1, parseInt(parsed.level, 10) || 1),
+          xp: Math.max(0, parseInt(parsed.xp, 10) || 0),
+          stats: { ...DEFAULT_SAVE.stats, ...(parsed.stats || {}) },
+          audio: { ...DEFAULT_SAVE.audio, ...(parsed.audio || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_SAVE);
+      }
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch { /* ignore storage errors */ }
+    }
+
+    let saveData = loadSave();
+
+    function xpForNextLevel(level) {
+      return Math.round(100 + 35 * (level - 1) + 4.5 * (level - 1) * (level - 1));
+    }
+
+    function calcPlacementXp(rank) {
+      if (rank === 1) return 450;
+      if (rank <= 5) return Math.round(400 - (rank - 2) * 20);
+      if (rank <= 10) return Math.round(320 - (rank - 6) * 15);
+      if (rank <= 50) return Math.round(250 - ((rank - 11) / 39) * 100);
+      if (rank <= 100) return Math.round(145 - ((rank - 51) / 49) * 50);
+      if (rank <= 250) return Math.round(90 - ((rank - 101) / 149) * 35);
+      if (rank <= 500) return Math.round(52 - ((rank - 251) / 249) * 22);
+      return Math.round(28 - ((rank - 501) / 499) * 13);
+    }
+
+    /* =========================================================================
+       3. PROCEDURAL WEB AUDIO (Chill Lo-Fi Synth Music + SFX)
+    ========================================================================= */
+    const AudioSys = {
+      ctx: null,
+      musicGain: null,
+      sfxGain: null,
+      musicTimer: null,
+      chordIdx: 0,
+      stepIdx: 0,
+      initialized: false,
+
+      init() {
+        if (this.initialized) {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return;
+        }
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = saveData.audio.musicOn ? saveData.audio.musicVol * 0.45 : 0;
+          const masterFilter = this.ctx.createBiquadFilter();
+          masterFilter.type = 'lowpass';
+          masterFilter.frequency.value = 1150;
+          masterFilter.Q.value = 0.7;
+          this.musicGain.connect(masterFilter);
+          masterFilter.connect(this.ctx.destination);
+
+          this.sfxGain = this.ctx.createGain();
+          this.sfxGain.gain.value = saveData.audio.sfxOn ? saveData.audio.sfxVol * 0.55 : 0;
+          this.sfxGain.connect(this.ctx.destination);
+
+          this.initialized = true;
+          this.startMusicLoop();
+        } catch { /* audio blocked */ }
+      },
+
+      updateVolumes() {
+        if (!this.initialized) return;
+        const now = this.ctx.currentTime;
+        this.musicGain.gain.setTargetAtTime(saveData.audio.musicOn ? saveData.audio.musicVol * 0.45 : 0, now, 0.08);
+        this.sfxGain.gain.setTargetAtTime(saveData.audio.sfxOn ? saveData.audio.sfxVol * 0.55 : 0, now, 0.05);
+      },
+
+      // Chill lo-fi ~74 BPM (step = 8th note ~ 405ms)
+      startMusicLoop() {
+        if (this.musicTimer) clearInterval(this.musicTimer);
+        const chords = [
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [164.81, 196.00, 246.94, 293.66], // Em7
+          [146.83, 174.61, 220.00, 329.63], // Dm9
+          [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ];
+        const stepMs = 405;
+        this.musicTimer = setInterval(() => {
+          if (!this.ctx || this.ctx.state !== 'running' || !saveData.audio.musicOn) return;
+          const now = this.ctx.currentTime;
+          const chord = chords[this.chordIdx % chords.length];
+
+          // Beat 0 of bar: warm Rhodes pad + soft sub bass
+          if (this.stepIdx === 0) {
+            chord.forEach((freq, i) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+              osc.frequency.value = freq;
+              osc.detune.value = (i - 1.5) * 4;
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.09, now + 0.14);
+              g.gain.exponentialRampToValueAtTime(0.002, now + 3.05);
+              osc.connect(g);
+              g.connect(this.musicGain);
+              osc.start(now);
+              osc.stop(now + 3.15);
+            });
+            // Sub root
+            const bass = this.ctx.createOscillator();
+            const bg = this.ctx.createGain();
+            bass.type = 'sine';
+            bass.frequency.value = chord[0] / 2;
+            bg.gain.setValueAtTime(0.001, now);
+            bg.gain.linearRampToValueAtTime(0.18, now + 0.08);
+            bg.gain.exponentialRampToValueAtTime(0.001, now + 2.8);
+            bass.connect(bg);
+            bg.connect(this.musicGain);
+            bass.start(now);
+            bass.stop(now + 2.9);
+          }
+
+          // Gentle lo-fi kick on steps 0 and 5
+          if (this.stepIdx === 0 || this.stepIdx === 5) {
+            const kick = this.ctx.createOscillator();
+            const kg = this.ctx.createGain();
+            kick.type = 'sine';
+            kick.frequency.setValueAtTime(105, now);
+            kick.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+            kg.gain.setValueAtTime(0.18, now);
+            kg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            kick.connect(kg);
+            kg.connect(this.musicGain);
+            kick.start(now);
+            kick.stop(now + 0.18);
+          }
+
+          // Soft brushed hat/shaker on off-beats
+          if (this.stepIdx % 2 === 1) {
+            const osc = this.ctx.createOscillator();
+            const ng = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = 3200 + Math.random() * 900;
+            ng.gain.setValueAtTime(0.015, now);
+            ng.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+            osc.connect(ng);
+            ng.connect(this.musicGain);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          }
+
+          this.stepIdx = (this.stepIdx + 1) % 8;
+          if (this.stepIdx === 0) this.chordIdx = (this.chordIdx + 1) % chords.length;
+        }, stepMs);
+      },
+
+      tone(freq, dur = 0.14, type = 'sine', vol = 0.25, delay = 0, slideTo = null) {
+        if (!this.initialized || !saveData.audio.sfxOn || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+
+      click() { this.tone(540, 0.045, 'triangle', 0.12); },
+      countdownTick(sec) { this.tone(sec === 1 ? 680 : 420 + (5 - sec) * 40, 0.09, 'sine', 0.22); },
+      roundGo() { this.tone(523.25, 0.12, 'triangle', 0.28, 0); this.tone(783.99, 0.22, 'triangle', 0.30, 0.08); },
+      correct() { this.tone(523.25, 0.11, 'sine', 0.28, 0); this.tone(659.25, 0.14, 'sine', 0.28, 0.07); this.tone(783.99, 0.22, 'triangle', 0.26, 0.14); },
+      wrong() { this.tone(190, 0.22, 'sawtooth', 0.18, 0, 120); this.tone(140, 0.28, 'triangle', 0.2, 0.08, 95); },
+      timeout() { this.tone(260, 0.14, 'square', 0.14, 0); this.tone(200, 0.25, 'square', 0.16, 0.18); },
+      loseHeart() { this.tone(330, 0.16, 'triangle', 0.22, 0, 180); },
+      gainHeart() { this.tone(587.33, 0.12, 'sine', 0.25, 0); this.tone(880, 0.22, 'sine', 0.28, 0.09); this.tone(1174.66, 0.28, 'triangle', 0.22, 0.18); },
+      streakUpgrade(tier) {
+        if (tier === 3) {
+          this.tone(440, 0.12, 'triangle', 0.22, 0); this.tone(554.37, 0.16, 'triangle', 0.24, 0.08);
+        } else if (tier === 6) {
+          this.tone(523.25, 0.12, 'triangle', 0.24, 0); this.tone(659.25, 0.14, 'triangle', 0.26, 0.07); this.tone(783.99, 0.22, 'sine', 0.28, 0.14);
+        } else if (tier === 9) {
+          this.tone(587.33, 0.12, 'sine', 0.25, 0); this.tone(739.99, 0.14, 'sine', 0.26, 0.06); this.tone(880, 0.2, 'triangle', 0.28, 0.12); this.tone(1174.66, 0.28, 'sine', 0.24, 0.18);
+        } else if (tier === 12) {
+          [523.25, 659.25, 783.99, 987.77, 1318.51].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.24, i * 0.06));
+        } else {
+          // 15+ gold shimmer
+          [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => this.tone(f, 0.36, i % 2 ? 'sine' : 'triangle', 0.24, i * 0.055));
+        }
+      },
+      eliminated() { [330, 293.66, 261.63, 196].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.22, i * 0.12)); },
+      levelUp() { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.28, i * 0.08)); },
+      victory() { [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51].forEach((f, i) => this.tone(f, 0.32, 'triangle', 0.28, i * 0.09)); }
+    };
+
+    /* =========================================================================
+       4. FLAME SVG HELPER (Color Upgrades at 3 / 6 / 9 / 12 / 15+)
+    ========================================================================= */
+    function getFlameTier(streak) {
+      if (streak >= 15) return { name: 'Gold',   c1: '#ffffff', c2: '#fde047', glow: 'rgba(253,224,71,0.8)', text: '#fef08a', tier: 15 };
+      if (streak >= 12) return { name: 'Purple', c1: '#e9d5ff', c2: '#a855f7', glow: 'rgba(168,85,247,0.7)', text: '#d8b4fe', tier: 12 };
+      if (streak >= 9)  return { name: 'Blue',   c1: '#bae6fd', c2: '#0ea5e9', glow: 'rgba(56,189,248,0.7)', text: '#7dd3fc', tier: 9  };
+      if (streak >= 6)  return { name: 'Red',    c1: '#fecaca', c2: '#ef4444', glow: 'rgba(239,68,68,0.7)',  text: '#fca5a5', tier: 6  };
+      if (streak >= 3)  return { name: 'Orange', c1: '#fed7aa', c2: '#f97316', glow: 'rgba(249,115,22,0.6)', text: '#fdba74', tier: 3  };
+      return null;
+    }
+
+    function renderFlameBadge(streak) {
+      const f = getFlameTier(streak);
+      if (!f) return '';
+      return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-mono-num font-bold leading-none" style="background:rgba(15,23,42,0.85);border:1px solid ${f.c2};color:${f.text};box-shadow:0 0 8px ${f.glow};" title="${f.name} Flame (${streak} streak)">
+        <svg class="w-3.5 h-3.5 flame-anim" viewBox="0 0 24 24" fill="${f.c2}" style="filter:drop-shadow(0 0 4px ${f.glow});">
+          <path d="M12 2c.5 4-2.5 5.5-2.5 8.5 0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-.6-.2-1.2-.5-1.7 2.4 1.4 4 3.9 4 6.7 0 3.6-2.7 6.5-6 6.5s-6-2.9-6-6.5c0-3.2 2.2-6 4.8-8.2-.2 1.2.4 2.1.4 2.1s.8-2.6.8-6.4z"/>
+          <path d="M12 12.5c-.8 1.4-2.2 2.4-2.2 4.1 0 1.4 1 2.4 2.2 2.4s2.2-1 2.2-2.4c0-1.7-1.4-2.7-2.2-4.1z" fill="${f.c1}"/>
+        </svg>${streak}</span>`;
+    }
+
+    function renderHeartsCompact(hearts) {
+      return `<span class="inline-flex items-center gap-1 font-mono-num font-bold ${hearts > 5 ? 'text-amber-300' : hearts > 0 ? 'text-rose-400' : 'text-slate-500'}">♥ ${hearts}</span>`;
+    }
+
+    function renderHeartsVisual(hearts) {
+      if (hearts <= 0) return '<span class="text-slate-500 font-semibold text-sm">ELIMINATED (0 ♥)</span>';
+      if (hearts <= 8) {
+        return `<span class="tracking-widest ${hearts > 5 ? 'text-amber-300' : 'text-rose-400'}">${'♥'.repeat(hearts)}</span> <span class="text-sm text-slate-300 font-bold">(${hearts})</span>`;
+      }
+      return `<span class="text-amber-300 font-extrabold">♥ × ${hearts}</span>`;
+    }
+
+    /* =========================================================================
+       5. MATH QUESTION GENERATOR & COMPLEXITY SCALING
+    ========================================================================= */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickOperand0to999() {
+      const r = Math.random();
+      if (r < 0.20) return randInt(0, 9);
+      if (r < 0.60) return randInt(10, 99);
+      return randInt(100, 999);
+    }
+
+    function generateQuestion() {
+      const opRoll = Math.random();
+      let a, b, op, answer, complexity = 1.0;
+
+      if (opRoll < 0.25) {
+        // Addition (0..999)
+        op = '+';
+        a = pickOperand0to999();
+        b = pickOperand0to999();
+        answer = a + b;
+        const maxD = Math.max(String(a).length, String(b).length);
+        complexity = (a === 0 || b === 0) ? 0.68 : maxD === 1 ? 0.72 : maxD === 2 ? 1.05 : 1.55;
+        if (a >= 100 && b >= 100 && ((a % 10) + (b % 10) >= 10)) complexity += 0.35;
+      } else if (opRoll < 0.50) {
+        // Subtraction (0..999; 90% bigger first)
+        op = '−';
+        a = pickOperand0to999();
+        b = pickOperand0to999();
+        if (Math.random() < 0.90 && a < b) { const t = a; a = b; b = t; }
+        answer = a - b;
+        const maxD = Math.max(String(a).length, String(b).length);
+        complexity = (b === 0) ? 0.68 : maxD === 1 ? 0.75 : maxD === 2 ? 1.12 : 1.68;
+        if (answer < 0) complexity += 0.35;
+      } else if (opRoll < 0.75) {
+        // Multiplication (0..99 max 2 digits)
+        op = '×';
+        const pickMul = () => {
+          const r = Math.random();
+          if (r < 0.04) return randInt(0, 1);
+          if (r < 0.45) return randInt(2, 9);
+          return randInt(10, 99);
+        };
+        a = pickMul();
+        b = pickMul();
+        answer = a * b;
+        if (a <= 1 || b <= 1) complexity = 0.65;
+        else if (a < 10 && b < 10) complexity = 0.78;
+        else if (a < 10 || b < 10) complexity = 1.25;
+        else if (a % 10 === 0 || b % 10 === 0) complexity = 1.22;
+        else complexity = 2.15 + ((Math.min(a, b) > 30) ? 0.45 : 0);
+      } else {
+        // Division (dividend <= 999, divisor >= 2, whole number quotient >= 1)
+        op = '÷';
+        const dr = Math.random();
+        if (dr < 0.50) b = randInt(2, 9);
+        else if (dr < 0.92) b = randInt(10, 99);
+        else if (dr < 0.99) b = randInt(100, 499);
+        else b = randInt(500, 999);
+
+        const maxQ = Math.floor(999 / b);
+        const minQ = (b < 500 && maxQ >= 2) ? 2 : 1;
+        answer = randInt(minQ, Math.max(minQ, maxQ));
+        a = b * answer;
+        if (b <= 9 && a <= 81) complexity = 0.85;
+        else if (b <= 9) complexity = 1.35;
+        else if (b <= 99) complexity = answer <= 12 ? 1.55 : 2.15;
+        else complexity = answer === 1 ? 0.95 : 1.95;
+      }
+
+      return { a, b, op, text: `${a} ${op} ${b}`, answer, complexity: Math.min(3.0, Math.max(0.65, complexity)) };
+    }
+
+    /* =========================================================================
+       6. LOBBY GENERATION (1 Human + 999 Unique Bots)
+    ========================================================================= */
+    function pickBotDifficulty() {
+      const r = Math.random() * 100;
+      let acc = 0;
+      for (const d of DIFFICULTIES) {
+        acc += d.weight;
+        if (r <= acc) return d;
+      }
+      return DIFFICULTIES[0];
+    }
+
+    function generateUniqueBotTags(count, humanTag) {
+      const used = new Set([humanTag.toLowerCase()]);
+      const tags = [];
+      let tries = 0;
+      while (tags.length < count && tries < 25000) {
+        tries++;
+        const p = TAG_PREFIXES[randInt(0, TAG_PREFIXES.length - 1)];
+        const n = TAG_NOUNS[randInt(0, TAG_NOUNS.length - 1)];
+        const useNum = Math.random() < 0.42 || tries > 5000;
+        const num = useNum ? (Math.random() < 0.5 ? randInt(2, 99) : randInt(100, 999)) : '';
+        const tag = `${p}${n}${num}`;
+        const key = tag.toLowerCase();
+        if (!used.has(key)) {
+          used.add(key);
+          tags.push(tag);
+        }
+      }
+      return tags;
+    }
+
+    function createLobby() {
+      const humanName = (saveData.name || 'PlayerOne').trim().slice(0, 18) || 'PlayerOne';
+      const players = [{
+        id: 0,
+        name: humanName,
+        isHuman: true,
+        diff: null,
+        hearts: 5,
+        streak: 0,
+        peakStreak: 0,
+        alive: true,
+        elimRound: null,
+        correctCount: 0,
+        totalAnswered: 0,
+        totalCorrectMs: 0,
+        fastestMs: null,
+        elitesBeaten: 0,
+        streakTiersHit: new Set(),
+        rank: 1
+      }];
+
+      const botTags = generateUniqueBotTags(TOTAL_PLAYERS - 1, humanName);
+      for (let i = 1; i < TOTAL_PLAYERS; i++) {
+        players.push({
+          id: i,
+          name: botTags[i - 1],
+          isHuman: false,
+          diff: pickBotDifficulty(),
+          hearts: 5,
+          streak: 0,
+          peakStreak: 0,
+          alive: true,
+          elimRound: null,
+          correctCount: 0,
+          totalAnswered: 0,
+          totalCorrectMs: 0,
+          fastestMs: null,
+          elitesBeaten: 0,
+          streakTiersHit: new Set(),
+          rank: i + 1
+        });
+      }
+      return players;
+    }
+
+    /* =========================================================================
+       7. GAME STATE & CORE SIMULATION ENGINE
+    ========================================================================= */
+    const state = {
+      screen: 'menu',
+      players: [],
+      sortedPlayers: [],
+      filteredPlayers: [],
+      lbFilter: 'all',
+      lbSearch: '',
+      round: 0,
+      eliminatedThisRound: 0,
+      currentHumanMatch: null,
+      roundPairings: [],
+      roundFeatured: [],
+      vsInterval: null,
+      playRaf: null,
+      roundStartTs: 0,
+      humanResolved: false,
+      spectateAutoTimer: null,
+      spectateAutoMode: 'off', // off | normal | fast
+      matchFinalized: false,
+      champion: null,
+      lastResult: null
+    };
+
+    function getHuman() { return state.players[0]; }
+    function getAvgMs(p) { return p.correctCount > 0 ? (p.totalCorrectMs / p.correctCount) : Infinity; }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function simulateBotAnswer(bot, question) {
+      const d = bot.diff;
+      const baseS = d.minS + Math.random() * (d.maxS - d.minS);
+      const timeMs = Math.round(baseS * question.complexity * 1000);
+      if (timeMs >= ROUND_TIME_LIMIT_MS) {
+        return { correct: false, timeMs: ROUND_TIME_LIMIT_MS, timedOut: true, entered: 'TIMEOUT' };
+      }
+      const correct = Math.random() < d.acc;
+      const wrongOffset = (Math.random() < 0.5 ? -1 : 1) * randInt(1, Math.max(2, Math.min(18, Math.abs(question.answer) || 5)));
+      return {
+        correct,
+        timeMs: Math.max(350, timeMs),
+        timedOut: false,
+        entered: correct ? String(question.answer) : String(question.answer + wrongOffset)
+      };
+    }
+
+    function applyOutcomeToPlayer(p, wonHeartLoss, isCorrect, timeMs, opponentDiffId) {
+      p.totalAnswered++;
+      let heartDelta = 0;
+      let hitTier = null;
+
+      if (wonHeartLoss) {
+        p.hearts = Math.max(0, p.hearts - 1);
+        p.streak = 0;
+        heartDelta -= 1;
+        if (p.hearts === 0) {
+          p.alive = false;
+          p.elimRound = state.round;
+          state.eliminatedThisRound++;
+        }
+      } else if (isCorrect) {
+        p.correctCount++;
+        p.totalCorrectMs += timeMs;
+        if (p.fastestMs === null || timeMs < p.fastestMs) p.fastestMs = timeMs;
+        p.streak++;
+        if (p.streak > p.peakStreak) p.peakStreak = p.streak;
+
+        if (opponentDiffId && (opponentDiffId === 'fast' || opponentDiffId === 'vfast' || opponentDiffId === 'master')) {
+          p.elitesBeaten++;
+        }
+
+        if (p.streak % 3 === 0) {
+          p.hearts += 1;
+          heartDelta += 1;
+        }
+        if ([3, 6, 9, 12, 15].includes(p.streak) && !p.streakTiersHit.has(p.streak)) {
+          p.streakTiersHit.add(p.streak);
+          hitTier = p.streak;
+        }
+      }
+      return { heartDelta, hitTier };
+    }
+
+    function rankAllPlayers() {
+      const copy = [...state.players];
+      copy.sort((a, b) => {
+        if (a.alive !== b.alive) return a.alive ? -1 : 1;
+        if (a.alive) {
+          if (b.hearts !== a.hearts) return b.hearts - a.hearts;
+          const avgA = getAvgMs(a), avgB = getAvgMs(b);
+          if (avgA !== avgB) return avgA - avgB;
+          if (b.streak !== a.streak) return b.streak - a.streak;
+          return a.name.localeCompare(b.name);
+        } else {
+          if (b.elimRound !== a.elimRound) return b.elimRound - a.elimRound;
+          const avgA = getAvgMs(a), avgB = getAvgMs(b);
+          if (avgA !== avgB) return avgA - avgB;
+          return a.name.localeCompare(b.name);
+        }
+      });
+      copy.forEach((p, idx) => { p.rank = idx + 1; });
+      state.sortedPlayers = copy;
+    }
+
+    function alivePlayers() { return state.players.filter(p => p.alive); }
+
+    function checkMatchComplete() {
+      const alive = alivePlayers();
+      if (alive.length <= 1) {
+        rankAllPlayers();
+        state.champion = state.sortedPlayers[0];
+        return true;
+      }
+      return false;
+    }
+
+    function buildRoundPairings() {
+      state.round++;
+      state.eliminatedThisRound = 0;
+      const alive = shuffle(alivePlayers());
+      state.roundPairings = [];
+      state.currentHumanMatch = null;
+
+      for (let i = 0; i < alive.length; i += 2) {
+        const p1 = alive[i];
+        const p2 = alive[i + 1] || null; // bye if odd
+        const q = generateQuestion();
+        const pair = { p1, p2, question: q };
+        state.roundPairings.push(pair);
+        if (p1.isHuman || (p2 && p2.isHuman)) {
+          state.currentHumanMatch = p1.isHuman ? { human: p1, opp: p2, question: q } : { human: p2, opp: p1, question: q };
+        }
+      }
+    }
+
+    function resolveBotOnlyPairings() {
+      const featuredCandidates = [];
+      for (const pair of state.roundPairings) {
+        if (pair.p1.isHuman || (pair.p2 && pair.p2.isHuman)) continue;
+        const { p1, p2, question } = pair;
+        const a1 = simulateBotAnswer(p1, question);
+
+        if (!p2) {
+          // Bot Bye
+          const r1 = applyOutcomeToPlayer(p1, !a1.correct, a1.correct, a1.timeMs, null);
+          featuredCandidates.push({ p1, p2: null, question, a1, a2: null, r1, r2: null, score: (p1.diff.id === 'master' ? 10 : 1) });
+          continue;
+        }
+
+        const a2 = simulateBotAnswer(p2, question);
+        let p1Lose = false, p2Lose = false;
+
+        if (a1.correct && a2.correct) {
+          if (a1.timeMs < a2.timeMs) p2Lose = true;
+          else if (a2.timeMs < a1.timeMs) p1Lose = true;
+        } else if (a1.correct && !a2.correct) {
+          p2Lose = true;
+        } else if (!a1.correct && a2.correct) {
+          p1Lose = true;
+        } else {
+          // Both wrong
+          p1Lose = true; p2Lose = true;
+        }
+
+        const r1 = applyOutcomeToPlayer(p1, p1Lose, a1.correct, a1.timeMs, p2.diff.id);
+        const r2 = applyOutcomeToPlayer(p2, p2Lose, a2.correct, a2.timeMs, p1.diff.id);
+
+        const diffScore = (id) => id === 'master' ? 10 : id === 'vfast' ? 6 : id === 'fast' ? 3 : 1;
+        const score = diffScore(p1.diff.id) + diffScore(p2.diff.id) + (Math.max(p1.streak, p2.streak) >= 3 ? 4 : 0) + (alivePlayers().length <= 6 ? 20 : 0);
+        featuredCandidates.push({ p1, p2, question, a1, a2, r1, r2, score });
+      }
+      featuredCandidates.sort((x, y) => y.score - x.score);
+      state.roundFeatured = featuredCandidates.slice(0, 5);
+    }
+
+    /* =========================================================================
+       8. UI UTILITIES & SCREEN SWITCHING
+    ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(name) {
+      state.screen = name;
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      $(`screen-${name}`).classList.add('active');
+
+      const showPill = name !== 'menu' && name !== 'final';
+      $('topMatchPill').classList.toggle('hidden', !showPill);
+      $('topMatchPill').classList.toggle('flex', showPill);
+      $('topRoundNum').textContent = state.round;
+      $('topAliveCount').textContent = alivePlayers().length;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshMenuUI() {
+      $('playerNameInput').value = saveData.name;
+      const needed = xpForNextLevel(saveData.level);
+      const pct = Math.min(100, (saveData.xp / needed) * 100);
+      $('topLevelNum').textContent = saveData.level;
+      $('topXpBar').style.width = `${pct}%`;
+      $('menuLevelNum').textContent = saveData.level;
+      $('menuXpText').textContent = `${saveData.xp.toLocaleString()} / ${needed.toLocaleString()} XP`;
+      $('menuXpRemaining').textContent = `${Math.max(0, needed - saveData.xp).toLocaleString()} XP`;
+      $('menuXpBar').style.width = `${pct}%`;
+
+      const s = saveData.stats;
+      $('statWins').textContent = s.wins;
+      $('statTop10').textContent = s.top10;
+      $('statTop50').textContent = s.top50;
+      $('statTop100').textContent = s.top100;
+      $('statGames').textContent = s.games;
+      $('statBestRank').textContent = s.bestRank ? `#${s.bestRank}` : '—';
+      $('statBestStreak').textContent = s.bestStreak;
+
+      // Audio icons
+      $('musicIconOn').classList.toggle('hidden', !saveData.audio.musicOn);
+      $('musicIconOff').classList.toggle('hidden', saveData.audio.musicOn);
+      $('musicVolSlider').value = saveData.audio.musicVol;
+      $('sfxIconOn').classList.toggle('hidden', !saveData.audio.sfxOn);
+      $('sfxIconOff').classList.toggle('hidden', saveData.audio.sfxOn);
+      $('sfxVolSlider').value = saveData.audio.sfxVol;
+    }
+
+    /* =========================================================================
+       9. MATCH FLOW: START -> VS -> PLAY -> RESULT -> LEADERBOARD
+    ========================================================================= */
+    function startNewMatch() {
+      AudioSys.init();
+      AudioSys.click();
+      stopSpectateAuto();
+      clearTimers();
+
+      saveData.name = $('playerNameInput').value.trim().slice(0, 18) || saveData.name || 'PlayerOne';
+      persistSave();
+      refreshMenuUI();
+
+      state.players = createLobby();
+      state.round = 0;
+      state.eliminatedThisRound = 0;
+      state.matchFinalized = false;
+      state.champion = null;
+      state.lbFilter = 'all';
+      state.lbSearch = '';
+      $('lbSearchInput').value = '';
+
+      beginNextRoundForHuman();
+    }
+
+    function clearTimers() {
+      if (state.vsInterval) { clearInterval(state.vsInterval); state.vsInterval = null; }
+      if (state.playRaf) { cancelAnimationFrame(state.playRaf); state.playRaf = null; }
+    }
+
+    function beginNextRoundForHuman() {
+      clearTimers();
+      buildRoundPairings();
+      const match = state.currentHumanMatch;
+      const alive = alivePlayers().length;
+
+      $('vsRoundNum').textContent = state.round;
+      $('vsAliveCount').textContent = alive;
+      $('vsHumanLv').textContent = saveData.level;
+      $('vsHumanName').textContent = match.human.name;
+      $('vsHumanFlame').innerHTML = renderFlameBadge(match.human.streak);
+      $('vsHumanHearts').innerHTML = renderHeartsVisual(match.human.hearts);
+      $('vsHumanStreak').textContent = match.human.streak;
+
+      if (!match.opp) {
+        $('vsTitle').textContent = 'BYE ROUND';
+        $('vsOppDiffBadge').className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase diff-avg mb-2';
+        $('vsOppDiffBadge').textContent = 'LUCKY BYE';
+        $('vsOppName').textContent = 'No Opponent';
+        $('vsOppFlame').innerHTML = '';
+        $('vsOppHearts').innerHTML = '<span class="text-emerald-300 text-sm font-semibold">Answer right to stay safe!</span>';
+        $('vsOppSub').textContent = 'Wrong answer or timeout still loses 1 ♥';
+      } else {
+        $('vsTitle').textContent = alive === 2 ? 'GRAND FINALE' : 'NEXT MATCHUP';
+        $('vsOppDiffBadge').className = `inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase ${match.opp.diff.badge} mb-2`;
+        $('vsOppDiffBadge').textContent = match.opp.diff.label;
+        $('vsOppName').textContent = match.opp.name;
+        $('vsOppFlame').innerHTML = renderFlameBadge(match.opp.streak);
+        $('vsOppHearts').innerHTML = renderHeartsVisual(match.opp.hearts);
+        $('vsOppSub').innerHTML = `Streak: <span class="text-white font-bold font-mono-num">${match.opp.streak}</span>`;
+      }
+
+      showScreen('vs');
+
+      let sec = 5;
+      const el = $('vsCountdownNum');
+      el.textContent = sec;
+      AudioSys.countdownTick(sec);
+
+      state.vsInterval = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          el.textContent = sec;
+          el.classList.remove('animate-count');
+          void el.offsetWidth;
+          el.classList.add('animate-count');
+          AudioSys.countdownTick(sec);
+        } else {
+          clearInterval(state.vsInterval);
+          state.vsInterval = null;
+          AudioSys.roundGo();
+          startActiveRound();
+        }
+      }, 1000);
+    }
+
+    function startActiveRound() {
+      const match = state.currentHumanMatch;
+      state.humanResolved = false;
+
+      // Pre-compute bot answer internally (strictly hidden until resolution)
+      if (match.opp) {
+        match.botResult = simulateBotAnswer(match.opp, match.question);
+      } else {
+        match.botResult = null;
+      }
+
+      $('playHumanName').textContent = match.human.name;
+      $('playHumanFlame').innerHTML = renderFlameBadge(match.human.streak);
+      $('playHumanHearts').textContent = `♥ ${match.human.hearts}`;
+      $('playRoundNum').textContent = state.round;
+
+      if (!match.opp) {
+        $('playOppStatusText').textContent = 'BYE ROUND';
+        $('playOppDots').classList.add('hidden');
+        $('playOppHearts').textContent = 'SAFE IF RIGHT';
+      } else {
+        $('playOppStatusText').textContent = 'OPPONENT THINKING';
+        $('playOppDots').classList.remove('hidden');
+        $('playOppHearts').textContent = `♥ ${match.opp.hearts}`;
+      }
+
+      $('playQuestionText').textContent = `${match.question.text} = ?`;
+      $('answerInput').value = '';
+      $('playTimerText').textContent = '60.0s';
+      $('playTimerBar').style.width = '100%';
+      $('playTimerBar').className = 'h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 transition-[width] duration-75';
+
+      showScreen('play');
+      setTimeout(() => $('answerInput').focus(), 40);
+
+      state.roundStartTs = performance.now();
+      const tick = (now) => {
+        if (state.humanResolved || state.screen !== 'play') return;
+        const elapsed = now - state.roundStartTs;
+        const remain = Math.max(0, ROUND_TIME_LIMIT_MS - elapsed);
+        const pct = (remain / ROUND_TIME_LIMIT_MS) * 100;
+        $('playTimerText').textContent = `${(remain / 1000).toFixed(1)}s`;
+        $('playTimerBar').style.width = `${pct}%`;
+
+        if (remain < 10000) {
+          $('playTimerBar').className = 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-[width] duration-75';
+        }
+
+        if (remain <= 0) {
+          resolveHumanSubmission(null, ROUND_TIME_LIMIT_MS, true);
+          return;
+        }
+        state.playRaf = requestAnimationFrame(tick);
+      };
+      state.playRaf = requestAnimationFrame(tick);
+    }
+
+    function submitAnswerFromInput() {
+      if (state.screen !== 'play' || state.humanResolved) return;
+      const raw = $('answerInput').value.trim();
+      if (!raw || raw === '-') {
+        const wrap = $('playInputWrap');
+        wrap.classList.remove('animate-shake');
+        void wrap.offsetWidth;
+        wrap.classList.add('animate-shake');
+        return;
+      }
+      const val = parseInt(raw, 10);
+      if (Number.isNaN(val)) return;
+      const elapsed = Math.min(ROUND_TIME_LIMIT_MS, Math.round(performance.now() - state.roundStartTs));
+      resolveHumanSubmission(val, elapsed, false);
+    }
+
+    function resolveHumanSubmission(humanVal, humanTimeMs, timedOut) {
+      if (state.humanResolved) return;
+      state.humanResolved = true;
+      clearTimers();
+
+      const match = state.currentHumanMatch;
+      const { human, opp, question, botResult } = match;
+      const humanCorrect = !timedOut && (humanVal === question.answer);
+
+      let humanLose = false, botLose = false;
+      let outcomeText = 'ROUND WON', outcomeClass = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40', title = 'Victory!';
+
+      if (!opp) {
+        // Bye round
+        if (humanCorrect) {
+          outcomeText = 'BYE CLEARED'; title = 'Safe & Streak +1!';
+        } else {
+          humanLose = true;
+          outcomeText = timedOut ? 'TIME OUT' : 'WRONG ANSWER';
+          outcomeClass = 'bg-rose-500/20 text-rose-300 border border-rose-400/40';
+          title = timedOut ? 'Out of Time!' : 'Lost a Heart!';
+        }
+      } else {
+        if (humanCorrect) {
+          if (botResult.correct && botResult.timeMs < humanTimeMs) {
+            humanLose = true;
+            outcomeText = 'OUTSPED';
+            outcomeClass = 'bg-amber-500/20 text-amber-300 border border-amber-400/40';
+            title = 'Too Slow!';
+          } else if (botResult.correct && botResult.timeMs === humanTimeMs) {
+            outcomeText = 'DEAD HEAT TIE';
+            outcomeClass = 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+            title = 'Exact Tie!';
+          } else {
+            botLose = true;
+            outcomeText = 'ROUND WON';
+            title = botResult.correct ? 'Faster!' : 'Bot Missed!';
+          }
+        } else {
+          humanLose = true;
+          if (!botResult.correct) {
+            botLose = true;
+            outcomeText = timedOut ? 'TIME OUT • BOTH LOST' : 'BOTH WRONG';
+            outcomeClass = 'bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            title = 'Double Ko!';
+          } else {
+            outcomeText = timedOut ? 'TIME OUT' : 'WRONG ANSWER';
+            outcomeClass = 'bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            title = timedOut ? 'Out of Time!' : 'Wrong Answer!';
+          }
+        }
+      }
+
+      const hRes = applyOutcomeToPlayer(human, humanLose, humanCorrect, humanTimeMs, opp ? opp.diff.id : null);
+      const bRes = opp ? applyOutcomeToPlayer(opp, botLose, botResult.correct, botResult.timeMs, null) : null;
+
+      // Resolve all other 499 bot pairs immediately
+      resolveBotOnlyPairings();
+      rankAllPlayers();
+      checkMatchComplete();
+
+      // Audio cues
+      if (timedOut) AudioSys.timeout();
+      else if (!humanCorrect) AudioSys.wrong();
+      else AudioSys.correct();
+
+      if (hRes.heartDelta < 0) setTimeout(() => AudioSys.loseHeart(), 140);
+      if (hRes.heartDelta > 0) setTimeout(() => AudioSys.gainHeart(), 180);
+      if (hRes.hitTier) setTimeout(() => AudioSys.streakUpgrade(hRes.hitTier), 240);
+      if (!human.alive) setTimeout(() => AudioSys.eliminated(), 300);
+
+      // Populate Result Screen
+      $('resOutcomeBadge').className = `inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-widest uppercase mb-2 ${outcomeClass}`;
+      $('resOutcomeBadge').textContent = outcomeText;
+      $('resOutcomeTitle').textContent = title;
+      $('resQuestionText').textContent = question.text;
+      $('resCorrectAnswer').textContent = question.answer;
+
+      const banner = $('resStreakBanner');
+      if (hRes.hitTier || hRes.heartDelta > 0) {
+        const parts = [];
+        if (hRes.hitTier) parts.push(`${getFlameTier(hRes.hitTier).name.toUpperCase()} FLAME UNLOCKED (${hRes.hitTier} Streak)!`);
+        if (hRes.heartDelta > 0) parts.push(`+1 BONUS HEART (♥ ${human.hearts})`);
+        banner.innerHTML = `${renderFlameBadge(human.streak)} <span>${parts.join(' • ')}</span>`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      $('resHumanName').textContent = human.name;
+      $('resHumanFlame').innerHTML = renderFlameBadge(human.streak);
+      $('resHumanCorrectTag').className = humanCorrect ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300' : 'px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300';
+      $('resHumanCorrectTag').textContent = timedOut ? 'TIMEOUT' : humanCorrect ? '✓ CORRECT' : '✗ WRONG';
+      $('resHumanAns').textContent = timedOut ? '—' : String(humanVal);
+      $('resHumanTime').textContent = timedOut ? '60.00s' : `${(humanTimeMs / 1000).toFixed(2)}s`;
+      $('resHumanHearts').innerHTML = `${renderHeartsCompact(human.hearts)} ${hRes.heartDelta !== 0 ? `<span class="${hRes.heartDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}">(${hRes.heartDelta > 0 ? '+' : ''}${hRes.heartDelta})</span>` : ''}`;
+      $('resHumanStreak').textContent = human.streak;
+
+      if (!opp) {
+        $('resOppName').textContent = 'BYE ROUND';
+        $('resOppFlame').innerHTML = '';
+        $('resOppCorrectTag').className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700 text-slate-300';
+        $('resOppCorrectTag').textContent = 'NO OPPONENT';
+        $('resOppDiff').textContent = '—';
+        $('resOppTime').textContent = '—';
+        $('resOppHearts').textContent = '—';
+        $('resOppStreak').textContent = '—';
+      } else {
+        $('resOppName').textContent = opp.name;
+        $('resOppFlame').innerHTML = renderFlameBadge(opp.streak);
+        $('resOppCorrectTag').className = botResult.correct ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300' : 'px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300';
+        $('resOppCorrectTag').textContent = botResult.timedOut ? 'TIMEOUT' : botResult.correct ? '✓ CORRECT' : '✗ WRONG';
+        $('resOppDiff').innerHTML = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${opp.diff.badge}">${opp.diff.label}</span>`;
+        const speedCmp = botResult.timedOut ? '' : (botResult.timeMs < humanTimeMs ? ' (faster)' : botResult.timeMs > humanTimeMs ? ' (slower)' : ' (tie)');
+        $('resOppTime').textContent = `${(botResult.timeMs / 1000).toFixed(2)}s${speedCmp}`;
+        $('resOppHearts').innerHTML = `${renderHeartsCompact(opp.hearts)} ${bRes.heartDelta !== 0 ? `<span class="${bRes.heartDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}">(${bRes.heartDelta > 0 ? '+' : ''}${bRes.heartDelta})</span>` : ''}`;
+        $('resOppStreak').textContent = opp.streak;
+      }
+
+      const deadOrDone = !human.alive || state.champion !== null;
+      $('resSpectateQuickBtn').classList.toggle('hidden', human.alive || state.champion !== null);
+      $('resFinalQuickBtn').classList.toggle('hidden', !deadOrDone);
+
+      showScreen('result');
+    }
+
+    /* =========================================================================
+       10. VIRTUALIZED 1,000-PLAYER LEADERBOARD
+    ========================================================================= */
+    function openLeaderboard() {
+      AudioSys.click();
+      const alive = alivePlayers().length;
+      const human = getHuman();
+
+      $('lbRoundNum').textContent = state.round;
+      $('lbAliveCount').textContent = alive;
+      $('lbElimThisRound').textContent = state.eliminatedThisRound;
+
+      const btns = $('lbActionBtns');
+      if (state.champion) {
+        btns.innerHTML = `<button id="lbFinalBtn" class="btn-primary px-5 py-2 rounded-lg text-xs font-display font-bold text-white cursor-pointer">View Final Results</button>`;
+        $('lbFinalBtn').onclick = () => showFinalPlacementScreen();
+      } else if (!human.alive) {
+        btns.innerHTML = `
+          <button id="lbSpecBtn" class="btn-secondary px-4 py-2 rounded-lg text-xs font-semibold text-cyan-300 cursor-pointer">Spectate Match</button>
+          <button id="lbFinalBtn" class="btn-primary px-4 py-2 rounded-lg text-xs font-display font-bold text-white cursor-pointer">Final Placement</button>
+        `;
+        $('lbSpecBtn').onclick = () => openSpectateMode();
+        $('lbFinalBtn').onclick = () => showFinalPlacementScreen();
+      } else {
+        btns.innerHTML = `<button id="lbNextBtn" class="btn-primary px-5 py-2 rounded-lg text-xs font-display font-bold text-white cursor-pointer">Next Round (Enter)</button>`;
+        $('lbNextBtn').onclick = () => beginNextRoundForHuman();
+      }
+
+      applyLeaderboardFilter();
+      showScreen('leaderboard');
+      setTimeout(renderVirtualRows, 20);
+    }
+
+    function applyLeaderboardFilter() {
+      const q = state.lbSearch.trim().toLowerCase();
+      state.filteredPlayers = state.sortedPlayers.filter(p => {
+        if (state.lbFilter === 'alive' && !p.alive) return false;
+        if (state.lbFilter === 'eliminated' && p.alive) return false;
+        if (state.lbFilter === 'top50' && p.rank > 50) return false;
+        if (q) {
+          if (q.startsWith('#')) return String(p.rank).startsWith(q.slice(1));
+          return p.name.toLowerCase().includes(q) || String(p.rank) === q;
+        }
+        return true;
+      });
+      $('lbVirtualSpacer').style.height = `${state.filteredPlayers.length * ROW_HEIGHT}px`;
+      $('lbEmptyState').classList.toggle('hidden', state.filteredPlayers.length > 0);
+      renderVirtualRows();
+    }
+
+    function renderVirtualRows() {
+      const viewport = $('lbScrollViewport');
+      const scrollTop = viewport.scrollTop;
+      const viewH = viewport.clientHeight || 440;
+      const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 4);
+      const end = Math.min(state.filteredPlayers.length, Math.ceil((scrollTop + viewH) / ROW_HEIGHT) + 4);
+
+      const slice = state.filteredPlayers.slice(start, end);
+      const html = slice.map(p => {
+        const avg = p.correctCount > 0 ? `${(p.totalCorrectMs / p.correctCount / 1000).toFixed(2)}s` : '—';
+        const diffHtml = p.isHuman
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold diff-human">YOU</span>'
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.diff.badge}">${p.diff.label}</span>`;
+        const statusHtml = p.alive
+          ? '<span class="text-emerald-400 font-bold text-[10px]">ALIVE</span>'
+          : `<span class="text-rose-400/85 font-semibold text-[10px]">OUT R${p.elimRound}</span>`;
+        const rowBg = p.isHuman
+          ? 'bg-cyan-500/15 border-cyan-400/45'
+          : 'border-slate-800/70 hover:bg-slate-800/35';
+
+        return `<div class="grid grid-cols-12 gap-2 px-4 sm:px-5 items-center border-b ${rowBg} text-xs font-mono-num" style="height:${ROW_HEIGHT}px;">
+          <div class="col-span-2 sm:col-span-1 font-bold ${p.rank <= 3 ? 'text-amber-300' : 'text-slate-300'}">#${p.rank}</div>
+          <div class="col-span-5 sm:col-span-4 flex items-center gap-1.5 min-w-0 font-sans">
+            <span class="truncate font-semibold ${p.isHuman ? 'text-cyan-200' : p.alive ? 'text-white' : 'text-slate-400'}">${p.name}</span>
+            ${renderFlameBadge(p.streak)}
+          </div>
+          <div class="hidden sm:block sm:col-span-2 truncate">${diffHtml}</div>
+          <div class="col-span-2 sm:col-span-1 text-center">${renderHeartsCompact(p.hearts)}</div>
+          <div class="hidden sm:block sm:col-span-1 text-center text-slate-300">${p.streak}</div>
+          <div class="hidden sm:block sm:col-span-2 text-right text-slate-300">${avg}</div>
+          <div class="col-span-3 sm:col-span-1 text-right">${statusHtml}</div>
+        </div>`;
+      }).join('');
+
+      const container = $('lbVirtualRows');
+      container.style.transform = `translateY(${start * ROW_HEIGHT}px)`;
+      container.innerHTML = html;
+    }
+
+    function jumpToHumanInLeaderboard() {
+      state.lbFilter = 'all';
+      state.lbSearch = '';
+      $('lbSearchInput').value = '';
+      document.querySelectorAll('.lb-filter').forEach(b => {
+        const active = b.dataset.filter === 'all';
+        b.className = `lb-filter px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${active ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' : 'bg-slate-800/80 text-slate-300 border border-slate-700'}`;
+      });
+      applyLeaderboardFilter();
+      const idx = state.filteredPlayers.findIndex(p => p.isHuman);
+      if (idx >= 0) {
+        const vp = $('lbScrollViewport');
+        vp.scrollTop = Math.max(0, idx * ROW_HEIGHT - vp.clientHeight / 2 + ROW_HEIGHT / 2);
+        renderVirtualRows();
+      }
+    }
+
+    /* =========================================================================
+       11. SPECTATE MODE
+    ========================================================================= */
+    function stopSpectateAuto() {
+      if (state.spectateAutoTimer) { clearInterval(state.spectateAutoTimer); state.spectateAutoTimer = null; }
+      state.spectateAutoMode = 'off';
+      $('specAutoBtn').textContent = 'Auto: OFF';
+    }
+
+    function openSpectateMode() {
+      AudioSys.click();
+      renderSpectateView();
+      showScreen('spectate');
+    }
+
+    function stepSpectateRound() {
+      if (state.champion) { stopSpectateAuto(); return; }
+      buildRoundPairings();
+      resolveBotOnlyPairings();
+      rankAllPlayers();
+      checkMatchComplete();
+      renderSpectateView();
+      $('topRoundNum').textContent = state.round;
+      $('topAliveCount').textContent = alivePlayers().length;
+    }
+
+    function renderSpectateView() {
+      const alive = alivePlayers().length;
+      $('specRoundNum').textContent = state.round;
+      $('specAliveCount').textContent = alive;
+
+      const champBanner = $('specChampionBanner');
+      if (state.champion) {
+        champBanner.classList.remove('hidden');
+        $('specChampName').innerHTML = `${state.champion.name} ${renderFlameBadge(state.champion.streak)}`;
+        $('specChampMeta').textContent = `${state.champion.diff ? state.champion.diff.label : 'HUMAN'} • ♥ ${state.champion.hearts} • Avg ${state.champion.correctCount ? (state.champion.totalCorrectMs / state.champion.correctCount / 1000).toFixed(2) + 's' : '—'}`;
+        $('specNextRoundBtn').disabled = true;
+        $('specSkipEndBtn').disabled = true;
+      } else {
+        champBanner.classList.add('hidden');
+        $('specNextRoundBtn').disabled = false;
+        $('specSkipEndBtn').disabled = false;
+      }
+
+      const featHtml = state.roundFeatured.length ? state.roundFeatured.map(f => {
+        const rightSide = f.p2
+          ? `<span class="font-bold text-white">${f.p2.name}</span> ${renderFlameBadge(f.p2.streak)} <span class="text-[10px] px-1.5 py-0.5 rounded ${f.p2.diff.badge}">${f.p2.diff.label}</span> <span class="font-mono-num ${f.a2.correct ? 'text-emerald-300' : 'text-rose-400'}">${(f.a2.timeMs/1000).toFixed(2)}s</span>`
+          : `<span class="text-slate-400 italic">BYE ROUND</span>`;
+        return `<div class="panel-soft rounded-xl p-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><span class="font-bold text-white">${f.p1.name}</span> ${renderFlameBadge(f.p1.streak)} <span class="text-[10px] px-1.5 py-0.5 rounded ${f.p1.diff.badge}">${f.p1.diff.label}</span> <span class="font-mono-num ${f.a1.correct ? 'text-emerald-300' : 'text-rose-400'}">${(f.a1.timeMs/1000).toFixed(2)}s</span></div>
+            <div class="text-slate-500 font-display font-bold text-[10px]">VS</div>
+            <div>${rightSide}</div>
+          </div>
+          <div class="mt-1.5 text-[11px] font-mono-num text-slate-400">Q: <span class="text-cyan-300">${f.question.text} = ${f.question.answer}</span></div>
+        </div>`;
+      }).join('') : '<div class="text-sm text-slate-400">Click "Next Round" to simulate the next round.</div>';
+      $('specFeaturedList').innerHTML = featHtml;
+
+      const topHtml = state.sortedPlayers.slice(0, 12).map(p => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800/80">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-slate-400 w-6">#${p.rank}</span>
+            <span class="truncate font-sans font-semibold text-white">${p.name}</span>
+            ${renderFlameBadge(p.streak)}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">${renderHeartsCompact(p.hearts)}</div>
+        </div>
+      `).join('');
+      $('specTopList').innerHTML = topHtml;
+    }
+
+    /* =========================================================================
+       12. FINAL PLACEMENT, STATS & ANIMATED XP / LEVEL-UP
+    ========================================================================= */
+    function showFinalPlacementScreen() {
+      stopSpectateAuto();
+      clearTimers();
+
+      // Finish ranking silently if match hasn't completed
+      rankAllPlayers();
+      const human = getHuman();
+      const rank = human.rank;
+
+      // Update lifetime stats & XP once per match
+      let xpPlacement = 0, xpCorrect = 0, xpStreaks = 0, xpElites = 0, xpTotal = 0, leveledUp = false;
+      const milestones = [];
+
+      if (!state.matchFinalized) {
+        state.matchFinalized = true;
+        const s = saveData.stats;
+        s.games++;
+        if (rank === 1) { s.wins++; milestones.push({ label: '1ST PLACE CHAMPION!', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/50' }); }
+        if (rank <= 10) { s.top10++; if (rank > 1) milestones.push({ label: 'TOP 10 FINISH', cls: 'bg-violet-500/20 text-violet-300 border-violet-400/50' }); }
+        if (rank <= 50) { s.top50++; if (rank > 10) milestones.push({ label: 'TOP 50 FINISH', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50' }); }
+        if (rank <= 100) { s.top100++; if (rank > 50) milestones.push({ label: 'TOP 100 FINISH', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' }); }
+        if (s.bestRank === null || rank < s.bestRank) s.bestRank = rank;
+        if (human.peakStreak > s.bestStreak) s.bestStreak = human.peakStreak;
+        if (human.fastestMs !== null && (s.fastestMs === null || human.fastestMs < s.fastestMs)) s.fastestMs = human.fastestMs;
+        s.totalCorrect += human.correctCount;
+
+        xpPlacement = calcPlacementXp(rank);
+        xpCorrect = human.correctCount * 3;
+        xpStreaks = human.streakTiersHit.size * 12;
+        xpElites = human.elitesBeaten * 15;
+        xpTotal = xpPlacement + xpCorrect + xpStreaks + xpElites;
+
+        saveData.xp += xpTotal;
+        while (saveData.xp >= xpForNextLevel(saveData.level)) {
+          saveData.xp -= xpForNextLevel(saveData.level);
+          saveData.level++;
+          leveledUp = true;
+        }
+        persistSave();
+        refreshMenuUI();
+
+        if (rank === 1) AudioSys.victory();
+        if (leveledUp) setTimeout(() => AudioSys.levelUp(), rank === 1 ? 650 : 200);
+      }
+
+      $('finalMilestones').innerHTML = milestones.map(m => `<span class="px-3 py-1 rounded-full border text-[11px] font-display font-bold tracking-wider ${m.cls}">${m.label}</span>`).join('');
+      $('finalRankText').innerHTML = `#${rank} <span class="text-xl sm:text-2xl text-slate-500">/ ${TOTAL_PLAYERS}</span>`;
+      $('finalChampLine').textContent = state.champion
+        ? (state.champion.isHuman ? 'You outlasted all 999 bots!' : `Champion: ${state.champion.name} (${state.champion.diff.label})`)
+        : `Eliminated in Round ${human.elimRound}`;
+
+      const roundsSurvived = human.alive ? state.round : (human.elimRound || state.round);
+      const accPct = human.totalAnswered > 0 ? Math.round((human.correctCount / human.totalAnswered) * 100) : 0;
+      $('finalRounds').textContent = roundsSurvived;
+      $('finalAccuracy').textContent = `${accPct}% (${human.correctCount}/${human.totalAnswered})`;
+      $('finalAvgTime').textContent = human.correctCount > 0 ? `${(human.totalCorrectMs / human.correctCount / 1000).toFixed(2)}s` : '—';
+      $('finalFastest').textContent = human.fastestMs !== null ? `${(human.fastestMs / 1000).toFixed(2)}s` : '—';
+      $('finalPeakStreak').innerHTML = `${human.peakStreak} ${renderFlameBadge(human.peakStreak)}`;
+      $('finalElitesBeaten').textContent = human.elitesBeaten;
+
+      const needed = xpForNextLevel(saveData.level);
+      const pct = Math.min(100, (saveData.xp / needed) * 100);
+      $('finalLevelNum').textContent = saveData.level;
+      $('finalXpTotal').textContent = xpTotal;
+      $('finalXpProgressText').textContent = `${saveData.xp.toLocaleString()} / ${needed.toLocaleString()} XP`;
+      $('finalXpBreakdownText').textContent = `Place ${xpPlacement} + Correct ${xpCorrect} + Streaks ${xpStreaks} + Elites ${xpElites}`;
+      $('finalLevelUpBanner').classList.toggle('hidden', !leveledUp);
+
+      $('finalXpBar').style.width = '0%';
+      showScreen('final');
+      setTimeout(() => { $('finalXpBar').style.width = `${pct}%`; }, 120);
+    }
+
+    /* =========================================================================
+       13. EVENT BINDINGS
+    ========================================================================= */
+    function initEvents() {
+      // Flame previews on menu
+      [3, 6, 9, 12, 15].forEach(t => {
+        const el = $(`previewFlame${t}`);
+        if (el) el.innerHTML = renderFlameBadge(t);
+      });
+
+      // Audio Controls
+      $('musicToggleBtn').onclick = () => {
+        AudioSys.init();
+        saveData.audio.musicOn = !saveData.audio.musicOn;
+        AudioSys.updateVolumes();
+        persistSave();
+        refreshMenuUI();
+      };
+      $('musicVolSlider').oninput = (e) => {
+        AudioSys.init();
+        saveData.audio.musicVol = parseFloat(e.target.value);
+        if (saveData.audio.musicVol > 0) saveData.audio.musicOn = true;
+        AudioSys.updateVolumes();
+        persistSave();
+        refreshMenuUI();
+      };
+      $('sfxToggleBtn').onclick = () => {
+        AudioSys.init();
+        saveData.audio.sfxOn = !saveData.audio.sfxOn;
+        AudioSys.updateVolumes();
+        persistSave();
+        refreshMenuUI();
+      };
+      $('sfxVolSlider').oninput = (e) => {
+        AudioSys.init();
+        saveData.audio.sfxVol = parseFloat(e.target.value);
+        if (saveData.audio.sfxVol > 0) saveData.audio.sfxOn = true;
+        AudioSys.updateVolumes();
+        persistSave();
+        refreshMenuUI();
+      };
+
+      // Navigation & Menu
+      $('brandHomeBtn').onclick = () => {
+        if (state.screen === 'menu') return;
+        stopSpectateAuto();
+        clearTimers();
+        showScreen('menu');
+        refreshMenuUI();
+      };
+      $('playerNameInput').onchange = (e) => {
+        saveData.name = e.target.value.trim().slice(0, 18) || 'PlayerOne';
+        persistSave();
+      };
+      $('playMatchBtn').onclick = startNewMatch;
+      $('finalPlayAgainBtn').onclick = startNewMatch;
+      $('finalMenuBtn').onclick = () => { AudioSys.click(); showScreen('menu'); refreshMenuUI(); };
+
+      // Modals
+      $('openRulesBtn').onclick = () => { AudioSys.click(); $('rulesModal').classList.remove('hidden'); };
+      $('closeRulesBtn').onclick = () => $('rulesModal').classList.add('hidden');
+      $('closeRulesBtn2').onclick = () => $('rulesModal').classList.add('hidden');
+      $('openResetModalBtn').onclick = () => { AudioSys.click(); $('resetModal').classList.remove('hidden'); };
+      $('cancelResetBtn').onclick = () => $('resetModal').classList.add('hidden');
+      $('confirmResetBtn').onclick = () => {
+        saveData.level = 1;
+        saveData.xp = 0;
+        saveData.stats = structuredClone(DEFAULT_SAVE.stats);
+        persistSave();
+        refreshMenuUI();
+        $('resetModal').classList.add('hidden');
+      };
+
+      // Play Screen Controls
+      $('submitAnswerBtn').onclick = submitAnswerFromInput;
+      $('answerInput').onkeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitAnswerFromInput(); }
+      };
+      $('toggleNumpadBtn').onclick = () => {
+        $('numpadContainer').classList.toggle('hidden');
+        $('answerInput').focus();
+      };
+      document.querySelectorAll('.numpad-btn').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.key;
+          const inp = $('answerInput');
+          if (k === 'BACK') inp.value = inp.value.slice(0, -1);
+          else if (k === 'ENTER') submitAnswerFromInput();
+          else if (k === '-') { if (!inp.value.startsWith('-')) inp.value = '-' + inp.value; }
+          else if (inp.value.length < 7) inp.value += k;
+          inp.focus();
+        };
+      });
+
+      // Global keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (state.screen === 'play') {
+          if (document.activeElement !== $('answerInput') && (/[0-9\-]/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter')) {
+            $('answerInput').focus();
+          }
+        } else if (state.screen === 'result' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          openLeaderboard();
+        } else if (state.screen === 'leaderboard' && (e.key === 'Enter' || e.key === ' ') && document.activeElement !== $('lbSearchInput')) {
+          const nextBtn = $('lbNextBtn');
+          if (nextBtn) { e.preventDefault(); beginNextRoundForHuman(); }
+        }
+      });
+
+      // Result Screen Buttons
+      $('resToLeaderboardBtn').onclick = openLeaderboard;
+      $('resSpectateQuickBtn').onclick = openSpectateMode;
+      $('resFinalQuickBtn').onclick = showFinalPlacementScreen;
+
+      // Leaderboard Controls
+      $('lbScrollViewport').addEventListener('scroll', renderVirtualRows, { passive: true });
+      $('lbSearchInput').oninput = (e) => { state.lbSearch = e.target.value; applyLeaderboardFilter(); };
+      $('lbJumpMeBtn').onclick = jumpToHumanInLeaderboard;
+      document.querySelectorAll('.lb-filter').forEach(btn => {
+        btn.onclick = () => {
+          state.lbFilter = btn.dataset.filter;
+          document.querySelectorAll('.lb-filter').forEach(b => {
+            const active = b === btn;
+            b.className = `lb-filter px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${active ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' : 'bg-slate-800/80 text-slate-300 border border-slate-700'}`;
+          });
+          $('lbScrollViewport').scrollTop = 0;
+          applyLeaderboardFilter();
+        };
+      });
+
+      // Spectate Controls
+      $('specNextRoundBtn').onclick = stepSpectateRound;
+      $('specAutoBtn').onclick = () => {
+        if (state.spectateAutoMode === 'normal') { stopSpectateAuto(); return; }
+        stopSpectateAuto();
+        state.spectateAutoMode = 'normal';
+        $('specAutoBtn').textContent = 'Auto: ON';
+        state.spectateAutoTimer = setInterval(stepSpectateRound, 1400);
+      };
+      $('specFastBtn').onclick = () => {
+        if (state.spectateAutoMode === 'fast') { stopSpectateAuto(); return; }
+        stopSpectateAuto();
+        state.spectateAutoMode = 'fast';
+        $('specAutoBtn').textContent = 'Auto: FAST';
+        state.spectateAutoTimer = setInterval(stepSpectateRound, 320);
+      };
+      $('specSkipEndBtn').onclick = () => {
+        stopSpectateAuto();
+        let guard = 0;
+        while (!state.champion && guard < 200) { stepSpectateRound(); guard++; }
+      };
+      $('specToResultsBtn').onclick = showFinalPlacementScreen;
+    }
+
+    refreshMenuUI();
+    initEvents();
+  })();
+  </script>
+</body>
+</html>
