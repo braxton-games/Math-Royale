@@ -1331,6 +1331,7 @@
     ========================================================================= */
     const state = {
       screen: 'menu',
+      screenEnteredTs: 0,
       players: [],
       sortedPlayers: [],
       filteredPlayers: [],
@@ -1516,6 +1517,7 @@
 
     function showScreen(name) {
       state.screen = name;
+      state.screenEnteredTs = performance.now();
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       $(`screen-${name}`).classList.add('active');
 
@@ -1858,6 +1860,7 @@
       $('resSpectateQuickBtn').classList.toggle('hidden', human.alive || state.champion !== null);
       $('resFinalQuickBtn').classList.toggle('hidden', !deadOrDone);
 
+      $('answerInput').blur();
       showScreen('result');
     }
 
@@ -2250,7 +2253,12 @@
       // Play Screen Controls
       $('submitAnswerBtn').onclick = submitAnswerFromInput;
       $('answerInput').onkeydown = (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); submitAnswerFromInput(); }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          // Prevent this Enter keypress from bubbling to window and skipping the result card
+          e.stopPropagation();
+          submitAnswerFromInput();
+        }
       };
       $('toggleNumpadBtn').onclick = () => {
         $('numpadContainer').classList.toggle('hidden');
@@ -2285,9 +2293,12 @@
             $('answerInput').focus();
           }
         } else if (state.screen === 'result' && (e.key === 'Enter' || e.key === ' ')) {
+          // Ignore held key repeats and brief post-transition window so the round card stays visible
+          if (e.repeat || performance.now() - state.screenEnteredTs < 400) return;
           e.preventDefault();
           openLeaderboard();
         } else if (state.screen === 'leaderboard' && (e.key === 'Enter' || e.key === ' ') && document.activeElement !== $('lbSearchInput')) {
+          if (e.repeat || performance.now() - state.screenEnteredTs < 300) return;
           const nextBtn = $('lbNextBtn');
           if (nextBtn) { e.preventDefault(); beginNextRoundForHuman(); }
         }
