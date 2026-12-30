@@ -756,7 +756,7 @@
             <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-fast">Fast</span></span><span>8.5% • 96% • 3.2–6.8s</span></div>
             <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-sloth">Sloth</span></span><span>5.5% • 50% • 22–42s</span></div>
             <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vfast">Very Fast</span></span><span>3.7% • 98% • 2–4.2s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-master">Master</span></span><span>0.3% • 100% • 1.1–2.4s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-master">Master</span></span><span>0.3% • 100% • 1.1–4s</span></div>
           </div>
           <p class="text-[11px] text-slate-400 mt-1.5">Harder questions (like <code class="font-mono-num">76 × 59</code>) dynamically slow all bots down by up to ~3×.</p>
         </div>
@@ -804,7 +804,7 @@
       { id: 'fast',   label: 'Fast',           badge: 'diff-fast',   weight: 8.5,  acc: 0.96, minS: 3.2,  maxS: 6.8  },
       { id: 'sloth',  label: 'Sloth',          badge: 'diff-sloth',  weight: 5.5,  acc: 0.50, minS: 22.0, maxS: 42.0 },
       { id: 'vfast',  label: 'Very Fast',      badge: 'diff-vfast',  weight: 3.7,  acc: 0.98, minS: 2.0,  maxS: 4.2  },
-      { id: 'master', label: 'Master',         badge: 'diff-master', weight: 0.3,  acc: 1.00, minS: 1.1,  maxS: 2.4  }
+      { id: 'master', label: 'Master',         badge: 'diff-master', weight: 0.3,  acc: 1.00, minS: 1.1,  maxS: 4.0  }
     ];
     const DIFF_MAP = Object.fromEntries(DIFFICULTIES.map(d => [d.id, d]));
 
