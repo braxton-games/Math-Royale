@@ -2347,15 +2347,15 @@
           }
         });
       }
-      >       // ---------- CASE 3: TIE (EXACT, OR WITHIN 10 MS WITH LUCKY DRAW) ----------
->       else if (
->         a1.correct &&
->         a2.correct &&
->         (a1.timeMs === a2.timeMs ||
->           (Math.abs(a1.timeMs - a2.timeMs) <= 10 &&
->             (playerHasAbility(p1, 'lucky_draw') || playerHasAbility(p2, 'lucky_draw'))))
->       ) {
->
+             // ---------- CASE 3: TIE (EXACT, OR WITHIN 10 MS WITH LUCKY DRAW) ----------
+       else if (
+         a1.correct &&
+         a2.correct &&
+         (a1.timeMs === a2.timeMs ||
+           (Math.abs(a1.timeMs - a2.timeMs) <= 10 &&
+             (playerHasAbility(p1, 'lucky_draw') || playerHasAbility(p2, 'lucky_draw'))))
+       ) {
+
         outcomeKey = 'tie';
         [
           { p: p1, a: a1, r: r1 },
