@@ -1087,7 +1087,7 @@
       {
         id: 'lucky_draw', name: 'Lucky Draw', unlockLv: 5, badge: 'ab-buff',
         icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.4 5.7 20.8 8 13.6 2 9.2h7.6z"/></svg>',
-        desc: 'If you and your opponent answer correctly at the exact same time, you instantly gain +1 heart.'
+        desc: 'If you and your opponent answer correctly within 10 ms of each other, you instantly gain +1 heart.'
       },
       {
         id: 'last_stand', name: 'Last Stand', unlockLv: 10, badge: 'ab-defense',
@@ -2347,8 +2347,15 @@
           }
         });
       }
-      // ---------- CASE 3: EXACT TIE (BOTH CORRECT AT SAME EFFECTIVE MS) ----------
-      else if (a1.correct && a2.correct && a1.timeMs === a2.timeMs) {
+      >       // ---------- CASE 3: TIE (EXACT, OR WITHIN 10 MS WITH LUCKY DRAW) ----------
+>       else if (
+>         a1.correct &&
+>         a2.correct &&
+>         (a1.timeMs === a2.timeMs ||
+>           (Math.abs(a1.timeMs - a2.timeMs) <= 10 &&
+>             (playerHasAbility(p1, 'lucky_draw') || playerHasAbility(p2, 'lucky_draw'))))
+>       ) {
+>
         outcomeKey = 'tie';
         [
           { p: p1, a: a1, r: r1 },
@@ -2361,7 +2368,7 @@
           if (playerHasAbility(p, 'lucky_draw')) {
             p.hearts += 1;
             r.heartDelta = 1;
-            events.push({ type: 'lucky_draw', badge: 'ab-buff', text: `${p.name}'s Lucky Draw! Exact tie → +1 ♥!` });
+            events.push({ type: 'lucky_draw', badge: 'ab-buff', text: `${p.name}'s Lucky Draw! Within 10 ms → +1 ♥!` });
           }
         });
       }
