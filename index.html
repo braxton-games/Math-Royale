@@ -878,14 +878,14 @@
         <div>
           <h4 class="font-bold text-violet-300 uppercase tracking-wider text-xs mb-2">Bot Difficulty Odds & Tuning</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono-num text-xs">
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-sloth">Sloth</span></span><span>5.5% • 50% • 22–42s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vvslow">V.V. Slow</span></span><span>22.0% • 82% • 16–30s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vslow">Very Slow</span></span><span>30.0% • 86% • 11–22s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-slow">Slow</span></span><span>17.5% • 90% • 7.5–15s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-avg">Average</span></span><span>12.5% • 93% • 5–10.5s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-fast">Fast</span></span><span>8.5% • 96% • 3.2–6.8s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vfast">Very Fast</span></span><span>3.7% • 98% • 2–4.2s</span></div>
-            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-master">Master</span></span><span>0.3% • 100% • 1.1–4s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-sloth">Sloth</span></span><span>6.5% • 50% • 22–42s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vvslow">V.V. Slow</span></span><span>22.0% • 65% • 16–30s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vslow">Very Slow</span></span><span>29.0% • 73% • 11–22.2s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-slow">Slow</span></span><span>17.5% • 80% • 7.5–16s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-avg">Average</span></span><span>13.5% • 87% • 5–11.9s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-fast">Fast</span></span><span>8.5% • 94% • 3.6–7.6s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-vfast">Very Fast</span></span><span>2.75% • 96% • 2–5.2s</span></div>
+            <div class="flex justify-between panel-soft px-2.5 py-1.5 rounded"><span><span class="px-1.5 py-0.5 rounded diff-master">Master</span></span><span>0.25% • 100% • 1.4–4.2s</span></div>
           </div>
           <p class="text-[11px] text-slate-400 mt-1.5">Harder questions (like <code class="font-mono-num">76 × 59</code>) dynamically slow all bots down by up to ~3×.</p>
         </div>
@@ -1062,14 +1062,14 @@
 
     // Bot difficulty tiers (ordered by rarity weight matching original spec)
     const DIFFICULTIES = [
-      { id: 'vslow',  label: 'Very Slow',      badge: 'diff-vslow',  weight: 30.0, acc: 0.86, minS: 11.0, maxS: 22.0 },
-      { id: 'vvslow', label: 'Very Very Slow', badge: 'diff-vvslow', weight: 22.0, acc: 0.82, minS: 16.0, maxS: 30.0 },
-      { id: 'slow',   label: 'Slow',           badge: 'diff-slow',   weight: 17.5, acc: 0.90, minS: 7.5,  maxS: 15.0 },
-      { id: 'avg',    label: 'Average',        badge: 'diff-avg',    weight: 12.5, acc: 0.93, minS: 5.0,  maxS: 10.5 },
-      { id: 'fast',   label: 'Fast',           badge: 'diff-fast',   weight: 8.5,  acc: 0.96, minS: 3.2,  maxS: 6.8  },
-      { id: 'sloth',  label: 'Sloth',          badge: 'diff-sloth',  weight: 5.5,  acc: 0.50, minS: 22.0, maxS: 42.0 },
-      { id: 'vfast',  label: 'Very Fast',      badge: 'diff-vfast',  weight: 3.7,  acc: 0.98, minS: 2.0,  maxS: 4.2  },
-      { id: 'master', label: 'Master',         badge: 'diff-master', weight: 0.3,  acc: 1.00, minS: 1.1,  maxS: 4.0  }
+      { id: 'vslow',  label: 'Very Slow',      badge: 'diff-vslow',  weight: 29.0, acc: 0.73, minS: 11.0, maxS: 22.2 },
+      { id: 'vvslow', label: 'Very Very Slow', badge: 'diff-vvslow', weight: 22.0, acc: 0.65, minS: 16.0, maxS: 30.0 },
+      { id: 'slow',   label: 'Slow',           badge: 'diff-slow',   weight: 17.5, acc: 0.80, minS: 7.5,  maxS: 16.0 },
+      { id: 'avg',    label: 'Average',        badge: 'diff-avg',    weight: 13.5, acc: 0.87, minS: 5.0,  maxS: 11.9 },
+      { id: 'fast',   label: 'Fast',           badge: 'diff-fast',   weight: 8.5,  acc: 0.94, minS: 3.6,  maxS: 7.6  },
+      { id: 'sloth',  label: 'Sloth',          badge: 'diff-sloth',  weight: 6.5,  acc: 0.50, minS: 22.0, maxS: 42.0 },
+      { id: 'vfast',  label: 'Very Fast',      badge: 'diff-vfast',  weight: 2.75,  acc: 0.96, minS: 2.0,  maxS: 5.2  },
+      { id: 'master', label: 'Master',         badge: 'diff-master', weight: 0.25,  acc: 1.00, minS: 1.4,  maxS: 4.2  }
     ];
     const DIFF_MAP = Object.fromEntries(DIFFICULTIES.map(d => [d.id, d]));
     const ADV_DIFF_ORDER = ['sloth', 'vvslow', 'vslow', 'slow', 'avg', 'fast', 'vfast', 'master'];
